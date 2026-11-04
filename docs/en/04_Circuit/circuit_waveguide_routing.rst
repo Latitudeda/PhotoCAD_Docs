@@ -253,7 +253,7 @@ Routing controls can also be defined relative to the starting port, ending port,
 
 This allows the routing path to be defined relative to the port positions and previously specified turning points, rather than relying entirely on fixed absolute coordinates.
 
-``target_length``
+Target length
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The ``target_length`` parameter of ``fp.LinkBetween`` specifies the desired total waveguide length. The achievable length depends on the port positions, routing constraints, and waveguide geometry.
@@ -270,3 +270,7 @@ The ``target_length`` parameter of ``fp.LinkBetween`` specifies the desired tota
     )
 
 .. image:: image/path_4.png
+
+.. note::
+
+    To use ``target_length``, the routing path must contain a U-turn with sufficient room for length adjustment. If the automatically generated path does not provide such a U-turn, you can use ``path_control`` to manually define one by adding appropriate waypoints.
