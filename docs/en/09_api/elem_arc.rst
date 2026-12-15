@@ -71,7 +71,7 @@ Parameters
      - Straight extension lengths at the start and end of the arc.
    * - ``line_cap``
      - ``Tuple[Optional[ILineCap], Optional[ILineCap]]``
-     - ``(fp.el.LineCapRound(), fp.el.LineCapRound())``
+     - ``(None, None)``
      - Optional cap shapes at the start and end of the arc.
    * - ``origin``
      - ``Optional[Point2D]``
@@ -81,62 +81,87 @@ Parameters
      - ``Affine2D``
      - ``fp.translate(0, 2)``
      - Applies a geometric transform when the element is created.
+   * - ``on_grid``
+     - ``bool``
+     - ``True``
+     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.M1_DRW``
      - Technology layer where the arc is drawn.
 
 When no initial or final angle is specified, the element follows a full
-``360``-degree circular path. Angular limits can be supplied in either radians
-or degrees.
+``360`` degree circular path. Angular limits can be supplied in either radians
+or degrees. Radians take precedence when both units are supplied for the same
+endpoint.
 
 Basic Usage
 -----------
 
-The first two examples cover the angle, taper, extension, and transform
-parameters. ``cap_arc`` isolates ``line_cap`` on a fixed-width arc without a
-transform, making the rounded start and triangular end easy to compare.
+The first two examples cover angle units, width taper, and ``angle_step``.
+The third varies the stroke offset. The last shows ``extension`` and
+``transform``, with ``line_cap=(None, None)`` for the default ends.
 
 .. code-block:: python
 
+    import fnpcell.all as fp
+    from gpdk.technology import get_technology
+
+    TECH = get_technology()
+
+    # Tapered arc in degrees
     arc_degrees = fp.el.Arc(
         radius=8,
         stroke_width=2,
         final_stroke_width=4,
-        stroke_offset=0.5,
-        final_stroke_offset=1.5,
         taper_function=fp.TaperFunction.LINEAR,
         initial_degrees=0,
         final_degrees=120,
-        angle_step=0.05,
-        extension=(1, 2),
-        line_cap=(None, None),
-        origin=(0, 0),
-        transform=fp.translate(0, 2),
         layer=TECH.LAYER.M1_DRW,
     )
 
+    # Radian angles and export-grid sampling
     arc_radians = fp.el.Arc(
         radius=6,
         stroke_width=1.5,
         initial_radians=0,
         final_radians=1.5708,
+        angle_step=0.05,
+        on_grid=True,
         origin=(24, 0),
         layer=TECH.LAYER.N_DRW,
     )
 
-    cap_arc = fp.el.Arc(
-        radius=6,
-        stroke_width=4,
-        initial_degrees=200,
-        final_degrees=340,
-        line_cap=(
-            fp.el.LineCapRound(),
-            fp.el.LineCapTriangle(ratio=0.6),
-        ),
-        origin=(12, -15),
-        layer=TECH.LAYER.FWG_COR,
+    # Offset taper at a constant stroke width
+    arc_offset = fp.el.Arc(
+        radius=8,
+        stroke_width=2,
+        stroke_offset=0.5,
+        final_stroke_offset=1.5,
+        initial_degrees=0,
+        final_degrees=120,
+        origin=(0, -17),
+        layer=TECH.LAYER.M1_DRW,
     )
+
+    # Straight extensions with default caps, translated upward
+    arc_extended = fp.el.Arc(
+        radius=6,
+        stroke_width=1.5,
+        initial_degrees=0,
+        final_degrees=90,
+        extension=(1, 2),
+        line_cap=(None, None),
+        origin=(24, -17),
+        transform=fp.translate(0, 2),
+        layer=TECH.LAYER.N_DRW,
+    )
+
+    examples = fp.Device(
+        name="arc_examples",
+        content=[arc_degrees, arc_radians, arc_offset, arc_extended],
+    )
+    fp.plot(examples)
 
 .. image:: image/elem_arc_basic.png
    :align: center

@@ -60,7 +60,7 @@ period. By default, each pattern is rotated to follow the curve direction.
         rotate=True,
     )
 
-``period`` is required. Supply either ``pattern`` or ``pattern_factory``
+``period`` is required. Supply exactly one of ``pattern`` and ``pattern_factory``
 to define the repeated element. ``reserved_ends`` leaves unpainted lengths at
 the start and end. ``offset``, ``final_offset``, and ``taper_function``
 control the placement offset along the curve. ``rotate`` controls whether
@@ -95,7 +95,7 @@ together.
 
 .. code-block:: text
 
-    Composite(paints)
+    Composite(paints, /)
 
 ``paints`` is an iterable containing the curve paints to combine.
 
@@ -124,57 +124,127 @@ Basic Usage
 
 The first example paints a continuous ``M1_DRW`` strip along an arc. The
 second example places rectangular ``N_DRW`` patterns periodically along
-another arc. The final example isolates ``line_cap`` on a straight curve
-without a transform so the rounded start and triangular end are easy to
-compare.
+another arc. The next examples use ``pattern_factory`` and ``Sampling`` for
+custom patterns, ``Composite`` to combine paints, and ``from_profile`` to
+taper a profile. The final two examples compare ``line_cap`` shapes on
+straight strips.
 
 .. code-block:: python
 
-    continuous_curve = fp.g.Arc(
-        radius=10,
-        initial_degrees=0,
-        final_degrees=120,
-        origin=(0, 0),
-    )
+    import fnpcell.all as fp
+    from gpdk.technology import get_technology
+
+    TECH = get_technology()
+
+    arc = fp.g.Arc(radius=10, initial_degrees=0, final_degrees=120)
+    line = fp.g.Line(length=18, anchor=fp.Anchor.CENTER)
+
+    # Tapered strip along an arc
     continuous_paint = fp.el.CurvePaint.ContinuousLayer(
         layer=TECH.LAYER.M1_DRW,
-        width=3,
+        width=2,
+        final_width=5,
+        taper_function=fp.TaperFunction.LINEAR,
     )
-    continuous = continuous_paint(continuous_curve)
+    continuous = continuous_paint(arc)
 
+    # Repeated rectangles along an arc
     pattern = fp.el.Rect(
         width=1.5,
         height=3,
         center=(0, 0),
         layer=TECH.LAYER.N_DRW,
     )
-    periodic_curve = fp.g.Arc(
-        radius=10,
-        initial_degrees=0,
-        final_degrees=120,
-        origin=(28, 0),
-    )
     periodic_paint = fp.el.CurvePaint.PeriodicSampling(
         pattern=pattern,
-        period=3,
+        period=4,
+        reserved_ends=(2, 3),
+        rotate=False,
     )
-    periodic = periodic_paint(periodic_curve)
+    periodic = periodic_paint(arc.translated(27, 0))
 
-    cap_curve = fp.g.Line(
-        length=18,
-        anchor=fp.Anchor.CENTER,
-        origin=(14, -15),
+    # Patterns sized by distance along the arc, with a changing offset
+    def make_pattern(curve, position):
+        return fp.el.Rect(
+            width=1 + position / curve.curve_length,
+            height=3,
+            center=(0, 0),
+            layer=TECH.LAYER.N_DRW,
+        )
+
+    variable_paint = fp.el.CurvePaint.PeriodicSampling(
+        pattern_factory=make_pattern,
+        period=4,
+        offset=-1,
+        final_offset=1,
+        taper_function=fp.TaperFunction.LINEAR,
     )
-    cap_paint = fp.el.CurvePaint.ContinuousLayer(
+    variable = variable_paint(arc.translated(0, -16))
+
+    # Custom sampling at three unevenly spaced distances
+    def sample_pattern(curve):
+        for fraction in (0.15, 0.45, 0.85):
+            yield fraction * curve.curve_length, pattern
+
+    sampled_paint = fp.el.CurvePaint.Sampling(
+        sampler=sample_pattern,
+        offset=0,
+        final_offset=2,
+        taper_function=fp.TaperFunction.LINEAR,
+        rotate=True,
+    )
+    sampled = sampled_paint(arc.translated(27, -16))
+
+    # Combine repeated patterns with a strip that extends past the line ends
+    extended_paint = fp.el.CurvePaint.ContinuousLayer(
+        layer=TECH.LAYER.M1_DRW,
+        width=2,
+        offset=-3,
+        final_offset=-4,
+        extension=(1, 2),
+    )
+    composite_paint = fp.el.CurvePaint.Composite([extended_paint, periodic_paint])
+    composite = composite_paint(line.translated(4, -24))
+
+    # Taper a layer from an initial profile to a final profile
+    profile = [(TECH.LAYER.FWG_COR, [(0, [2])], (0, 0))]
+    final_profile = [(TECH.LAYER.FWG_COR, [(1, [5])], (0, 0))]
+    profile_paint = fp.el.CurvePaint.from_profile(
+        profile,
+        final_profile=final_profile,
+        taper_function=fp.TaperFunction.LINEAR,
+    )
+    profiled = profile_paint(line.translated(31, -24))
+
+    # Round caps
+    round_paint = fp.el.CurvePaint.ContinuousLayer(
+        layer=TECH.LAYER.FWG_COR,
+        width=5,
+        line_cap=(fp.el.LineCapRound(), fp.el.LineCapRound()),
+    )
+    round_caps = round_paint(line.translated(4, -35))
+
+    # Triangular caps
+    triangular_paint = fp.el.CurvePaint.ContinuousLayer(
         layer=TECH.LAYER.FWG_COR,
         width=5,
         line_cap=(
-            fp.el.LineCapRound(),
-            fp.el.LineCapTriangle(ratio=0.6),
+            fp.el.LineCapTriangle(ratio=-0.6),
+            fp.el.LineCapTriangle(ratio=-0.6),
         ),
     )
-    capped = cap_paint(cap_curve)
+    triangular_caps = triangular_paint(line.translated(31, -35))
+
+    examples = fp.Device(
+        name="curve_paint_examples",
+        content=[
+            continuous, periodic, variable, sampled,
+            composite, profiled, round_caps, triangular_caps,
+        ],
+    )
+    fp.plot(examples)
 
 .. image:: image/elem_curve_paint_basic.png
+   :alt: Continuous, sampled, and combined paints with separate round and triangular caps
    :align: center
    :width: 640px

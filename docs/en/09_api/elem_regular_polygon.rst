@@ -43,7 +43,8 @@ Basic Usage
 -----------
 
 Changing ``sides`` changes the polygon family while ``side_length`` controls
-its scale.
+its scale. The hexagon uses ``transform`` for placement, and the triangle
+uses ``origin``.
 
 .. code-block:: python
 
@@ -52,14 +53,15 @@ its scale.
 
    TECH = get_technology()
 
+   # Six sides with translation
    hexagon = fp.el.RegularPolygon(
        sides=6,
        side_length=5,
-       origin=(-8, 0),
-       transform=fp.rotate(degrees=30),
+       transform=fp.translate(-8, 0),
        layer=TECH.LAYER.FWG_COR,
    )
 
+   # Three sides with a longer side length
    triangle = fp.el.RegularPolygon(
        sides=3,
        side_length=8,

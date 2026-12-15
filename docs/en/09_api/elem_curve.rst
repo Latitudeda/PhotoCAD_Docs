@@ -44,18 +44,13 @@ Parameters
      - ``ITaperCallable``
      - ``fp.TaperFunction.LINEAR``
      - Controls width and offset interpolation along the curve.
-   * - ``miter_limit``
-     - ``None`` or ``float``
-     - ``4``
-     - Limits sharp mitered joins. This parameter is deprecated in PhotoCAD
-       1.7.8 and may be removed in a later release.
    * - ``extension``
      - pair of ``float``
      - ``(2, 3)``
      - Straight extension lengths added at the start and end.
    * - ``line_cap``
      - pair of optional ``ILineCap``
-     - ``(fp.el.LineCapRound(), fp.el.LineCapTriangle(ratio=0.5))``
+     - ``(fp.el.LineCapRound(), fp.el.LineCapRound())``
      - Optional cap shapes at the start and end.
    * - ``origin``
      - ``None`` or point
@@ -65,18 +60,24 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=8)``
      - Geometric transform applied when the element is created.
+   * - ``on_grid``
+     - ``bool``
+     - ``True``
+     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.FWG_COR``
      - Technology layer where the stroked curve is drawn.
 
+``miter_limit`` is deprecated. Omit it in new code.
+
 Basic Usage
 -----------
 
 Create a geometric centerline first, then pass it to ``fp.el.Curve``. The
-Bezier example covers the taper and transform parameters. ``cap_curve`` uses a
-straight centerline without a transform so the two ``line_cap`` shapes can be
-compared directly.
+Bezier examples cover taper, offset, placement, and end extensions. The last
+two examples use straight centerlines so the round and triangular
+``line_cap`` shapes can be compared directly.
 
 .. code-block:: python
 
@@ -85,6 +86,7 @@ compared directly.
 
    TECH = get_technology()
 
+   # Tapered Bezier curve
    raw_curve = fp.g.Bezier(
        start=(-12, 0),
        controls=[(-6, 10), (6, -10)],
@@ -95,37 +97,64 @@ compared directly.
        raw_curve,
        stroke_width=2,
        final_stroke_width=5,
-       stroke_offset=-0.5,
-       final_stroke_offset=1,
        taper_function=fp.TaperFunction.LINEAR,
-       miter_limit=4,
-       extension=(2, 3),
-       line_cap=(None, None),
-       origin=(0, 0),
-       transform=fp.rotate(degrees=8),
        layer=TECH.LAYER.FWG_COR,
    )
 
-   cap_curve = fp.el.Curve(
+   # Stroke offset from the centerline
+   offset_curve = fp.el.Curve(
+       raw_curve,
+       stroke_width=3,
+       stroke_offset=-0.5,
+       final_stroke_offset=1,
+       origin=(30, 0),
+       layer=TECH.LAYER.FWG_COR,
+   )
+
+   # End extensions with export-grid sampling
+   extended_curve = fp.el.Curve(
+       raw_curve,
+       stroke_width=3,
+       extension=(2, 3),
+       origin=(30, -16),
+       transform=fp.rotate(degrees=8),
+       on_grid=True,
+       layer=TECH.LAYER.FWG_COR,
+   )
+
+   # Round caps
+   round_caps = fp.el.Curve(
        fp.g.Line(
            length=18,
            anchor=fp.Anchor.CENTER,
-           origin=(0, -14),
+           origin=(0, -10),
+       ),
+       stroke_width=4,
+       line_cap=(fp.el.LineCapRound(), fp.el.LineCapRound()),
+       layer=TECH.LAYER.M1_DRW,
+   )
+
+   # Triangular caps
+   triangular_caps = fp.el.Curve(
+       fp.g.Line(
+           length=18,
+           anchor=fp.Anchor.CENTER,
+           origin=(0, -17),
        ),
        stroke_width=4,
        line_cap=(
-           fp.el.LineCapRound(),
-           fp.el.LineCapTriangle(ratio=0.6),
+           fp.el.LineCapTriangle(ratio=-0.6),
+           fp.el.LineCapTriangle(ratio=-0.6),
        ),
        layer=TECH.LAYER.M1_DRW,
    )
 
    examples = fp.Device(
        name="curve_examples",
-       content=[curve, cap_curve],
+       content=[curve, offset_curve, extended_curve, round_caps, triangular_caps],
    )
    fp.plot(examples)
 
 .. image:: image/elem_curve.png
-   :alt: Curve and untransformed line cap examples
+   :alt: Bezier curve examples and separate straight lines with round and triangular caps
    :align: center

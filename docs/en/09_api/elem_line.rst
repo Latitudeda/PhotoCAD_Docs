@@ -58,7 +58,7 @@ Line Parameters
      - Straight extension lengths added at the start and end.
    * - ``line_cap``
      - pair of optional ``ILineCap``
-     - ``(fp.el.LineCapRound(), fp.el.LineCapTriangle(ratio=0.6))``
+     - ``(fp.el.LineCapRound(), fp.el.LineCapRound())``
      - Optional cap shapes at the start and end.
    * - ``origin``
      - ``None`` or point
@@ -68,6 +68,10 @@ Line Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=5)``
      - Geometric transform applied when the element is created.
+   * - ``on_grid``
+     - ``bool``
+     - ``True``
+     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.FWG_COR``
@@ -142,9 +146,9 @@ LineBetween Parameters
 Basic Usage
 -----------
 
-The first two examples cover the taper, placement, and transform parameters.
-``cap_line`` is a fixed-width horizontal line without a transform, so the
-rounded start and triangular end can be compared directly.
+The examples cover taper, offset, sampling, and placement using ``Line`` and
+``LineBetween``. The last two use fixed-width horizontal lines so the round
+and triangular ``line_cap`` shapes can be compared directly.
 
 .. code-block:: python
 
@@ -153,55 +157,100 @@ rounded start and triangular end can be compared directly.
 
    TECH = get_technology()
 
+   # Width taper on a line defined by length and anchor
    tapered_line = fp.el.Line(
        length=24,
        step=1,
        anchor=fp.Anchor.CENTER,
        stroke_width=2,
        final_stroke_width=5,
-       stroke_offset=-1,
-       final_stroke_offset=1,
        taper_function=fp.TaperFunction.LINEAR,
-       extension=(2, 3),
-       line_cap=(None, None),
        origin=(-15, 8),
-       transform=fp.rotate(degrees=5),
        layer=TECH.LAYER.FWG_COR,
    )
 
+   # Offset and rotate a line with export-grid sampling
+   offset_line = fp.el.Line(
+       length=24,
+       anchor=fp.Anchor.CENTER,
+       stroke_width=3,
+       stroke_offset=-1,
+       final_stroke_offset=1,
+       origin=(-15, 0),
+       transform=fp.rotate(degrees=5),
+       on_grid=True,
+       layer=TECH.LAYER.FWG_COR,
+   )
+
+   # Place and extend a line defined by its endpoints
    connected_line = fp.el.LineBetween(
        start=(-12, -8),
        end=(12, -4),
-       step=1,
        stroke_width=3,
-       final_stroke_width=1.5,
-       stroke_offset=0,
-       final_stroke_offset=0.5,
-       taper_function=fp.TaperFunction.LINEAR,
        extension=(1, 1),
-       line_cap=(None, None),
        origin=(12, 0),
        transform=fp.rotate(degrees=-5),
        layer=TECH.LAYER.M1_DRW,
    )
 
-   cap_line = fp.el.LineBetween(
-       start=(-10, -16),
-       end=(10, -16),
+   # Sample and taper a line defined by its endpoints
+   tapered_between = fp.el.LineBetween(
+       start=(0, 8),
+       end=(24, 8),
+       step=1,
+       stroke_width=2,
+       final_stroke_width=5,
+       taper_function=fp.TaperFunction.LINEAR,
+       layer=TECH.LAYER.M1_DRW,
+   )
+
+   # Offset a line defined by its endpoints
+   offset_between = fp.el.LineBetween(
+       start=(0, 0),
+       end=(24, 0),
+       stroke_width=3,
+       stroke_offset=-1,
+       final_stroke_offset=1,
+       layer=TECH.LAYER.M1_DRW,
+   )
+
+   # Round caps on an extended line
+   round_caps = fp.el.Line(
+       length=17,
+       anchor=fp.Anchor.CENTER,
+       stroke_width=5,
+       extension=(1.5, 1.5),
+       line_cap=(fp.el.LineCapRound(), fp.el.LineCapRound()),
+       origin=(0, -16),
+       layer=TECH.LAYER.N_DRW,
+   )
+
+   # Triangular caps
+   triangular_caps = fp.el.LineBetween(
+       start=(-10, -24),
+       end=(10, -24),
        stroke_width=5,
        line_cap=(
-           fp.el.LineCapRound(),
-           fp.el.LineCapTriangle(ratio=0.6),
+           fp.el.LineCapTriangle(ratio=-0.6),
+           fp.el.LineCapTriangle(ratio=-0.6),
        ),
        layer=TECH.LAYER.N_DRW,
    )
 
    examples = fp.Device(
        name="line_examples",
-       content=[tapered_line, connected_line, cap_line],
+       content=[
+           tapered_line,
+           offset_line,
+           tapered_between,
+           offset_between,
+           connected_line,
+           round_caps,
+           triangular_caps,
+       ],
    )
    fp.plot(examples)
 
 .. image:: image/elem_line.png
-   :alt: Line, LineBetween, and untransformed line cap examples
+   :alt: Line and LineBetween with separate round and triangular cap examples
    :align: center

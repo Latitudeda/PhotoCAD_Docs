@@ -39,7 +39,8 @@ Basic Usage
 -----------
 
 The point sequence can describe any non-self-intersecting boundary required
-by a layout.
+by a layout. The first example rotates the polygon with ``transform``. The
+second places a trapezoid with ``origin``.
 
 .. code-block:: python
 
@@ -48,16 +49,17 @@ by a layout.
 
    TECH = get_technology()
 
+   # Rotate a polygon defined by its vertices
    polygon = fp.el.Polygon(
        raw_shape=[(0, 0), (8, 0), (6, 6), (2, 8), (-1, 4)],
-       origin=(-12, -4),
        transform=fp.rotate(degrees=10),
        layer=TECH.LAYER.FWG_COR,
    )
 
+   # Place a second polygon with origin
    trapezoid = fp.el.Polygon(
        raw_shape=[(0, -4), (10, -2), (10, 2), (0, 4)],
-       origin=(6, 0),
+       origin=(12, 0),
        layer=TECH.LAYER.M1_DRW,
    )
 

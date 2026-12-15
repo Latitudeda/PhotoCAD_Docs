@@ -54,33 +54,45 @@ Parameters
      - Technology layer where the circle is drawn.
 
 When no initial or final angle is specified, the element is a full circle.
-The angular limits can be supplied in either radians or degrees.
+The angular limits can be supplied in either radians or degrees. Radians take
+precedence when both units are supplied for the same endpoint.
 
 Basic Usage
 -----------
 
-The following examples cover every parameter listed above. The first sector
-uses degree angles, while the second sector uses radian angles.
+The first sector uses degree angles and is shifted with ``transform``. The
+second sector uses radian angles and is placed with ``origin``.
 
 .. code-block:: python
 
+    import fnpcell.all as fp
+    from gpdk.technology import get_technology
+
+    TECH = get_technology()
+
+    # Degree angles and translation
     circle_degrees = fp.el.Circle(
         radius=8,
-        origin=(0, 0),
         initial_degrees=20,
         final_degrees=160,
         transform=fp.translate(0, 1),
         layer=TECH.LAYER.M1_DRW,
     )
 
+    # Sector angles in radians
     circle_radians = fp.el.Circle(
         radius=6,
-        origin=(18, 0),
+        origin=(18, -1),
         initial_radians=0,
         final_radians=2.4,
-        transform=fp.translate(0, -1),
         layer=TECH.LAYER.N_DRW,
     )
+
+    examples = fp.Device(
+        name="circle_examples",
+        content=[circle_degrees, circle_radians],
+    )
+    fp.plot(examples)
 
 .. image:: image/elem_circle_basic.png
    :align: center
