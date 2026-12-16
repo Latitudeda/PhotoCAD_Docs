@@ -7,3 +7,4 @@ This section is a tutorial for users how to create a circuit by using PCells and
 
    circuit_place
    circuit_waveguide_routing
+   circuit_metal_routing

@@ -6,23 +6,23 @@ Default process
 
 File technology mainly stores some scripts related to the underlying layer. The following is an introduction through all parts of the ``technology``:
 
-* ``layers.csv``, ``layers.py``, ``display.py``: Process layers definitions (:ref:`technology-layers`)
+* ``layers.csv``, ``layers.py``, ``display.py``: Process layers definitions. (:ref:`technology-layers`)
 
-* ``wg`` folder: Waveguide type definitions (:ref:`technology-wg`)
+* ``wg`` folder: Waveguide type definitions. (:ref:`technology-wg`)
 
-* ``metal`` folder: Metal type definitions (:ref:`technology-metal`)
+* ``metal`` folder: Metal type definitions. (:ref:`technology-metal`)
    
-* ``auto_link.py``: Routing-related settings definition (:ref:`technology-routing`)
+* ``auto_link.py``: Routing-related settings definition. (:ref:`technology-routing`)
    
-* ``auto_transition.py``: Automatic waveguide type transition (:ref:`technology-transition`)
+* ``auto_transition.py``: Automatic waveguide type transition. (:ref:`technology-transition`)
 
-* ``auto_via.py``, ``vias.py``: Metal wiring related settings (:ref:`technology-via`)
+* ``auto_via.py``, ``vias.py``: Metal wiring related settings. (:ref:`technology-via`)
 
 * ``bands.py``: Define the supported optical bands for the PDK.
 
 * ``device.py``: Define the layers and annotation method used to display the band information of devices.
 
-* ``fitting_function.py``: Define the fitting functions used to generate routing curves from a sequence of waypoints.
+* ``fitting_function.py``: Define the fitting functions used to generate routing curves from a sequence of waypoints. (For detailed usage, refer to :ref:`fitting_function` in the metal routing section.)
 
 * ``font.py``: Define the default font and font types used in the layout.
 
@@ -455,11 +455,11 @@ The metal settings are defined in the ``metal`` folder. It contains the basic me
     class Cracked(SingleLayerCurvePaintFactory):
         """Metal line with crack."""
 
-        max_width: float = 35
-        spacing: float = 3
-        crack_layer: Optional[fpt.ILayer] = None
-        reserved_ends: Tuple[float, float] = (0, 0)
-        reserved_corner: float = 0
+        max_width: float = 35 # Maximum width of the individual metal sections.
+        spacing: float = 3 # Spacing between adjacent metal sections.
+        crack_layer: Optional[fpt.ILayer] = None # Specifies the layer used for the crack pattern.
+        reserved_ends: Tuple[float, float] = (0, 0) # Specifies the reserved lengths at the two ends.
+        reserved_corner: float = 0 # Specifies the reserved length at the corner.
 
         @override
         def __call__(self, layer: fp.ILayer, line_width: float) -> fp.ICurvePaint:
@@ -476,11 +476,11 @@ The metal settings are defined in the ``metal`` folder. It contains the basic me
         """Metal line with slot."""
 
         max_width: float = 35
-        slot_width: float = 3
-        slot_length: float = 30
-        min_slot_length: float = 30
-        slot_gap: float = 10
-        stagger_offset: float = 15
+        slot_width: float = 3 # Width of the slot.
+        slot_length: float = 30 # Length of the slot.
+        min_slot_length: float = 30 # Minimum length of the slot.
+        slot_gap: float = 10 # Gap between slots.
+        stagger_offset: float = 15 # Stagger offset between slots on the two sides of the line.
         slot_layer: Optional[fpt.ILayer] = None
         reserved_ends: Tuple[float, float] = (0, 0)
         reserved_corner: float = 0
