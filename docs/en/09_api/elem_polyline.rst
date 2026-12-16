@@ -45,20 +45,15 @@ Parameters
      - Controls width and offset interpolation along the path.
    * - ``raw_end_orientations``
      - ``None`` or pair of ``float``
-     - ``(0, -math.pi / 4)``
-     - Optional start and end tangent orientations in radians.
-   * - ``miter_limit``
-     - ``None`` or ``float``
-     - ``4``
-     - Limits the length of sharp mitered corners. This parameter is
-       deprecated in PhotoCAD 1.7.8.
+     - ``(math.pi, -math.pi / 4)``
+     - Optional outward tangent orientations at the start and end, in radians.
    * - ``extension``
      - pair of ``float``
      - ``(2, 2)``
      - Straight extension lengths added at the start and end.
    * - ``line_cap``
      - pair of optional ``ILineCap``
-     - ``(fp.el.LineCapRound(), fp.el.LineCapTriangle(ratio=0.5))``
+     - ``(fp.el.LineCapRound(), fp.el.LineCapRound())``
      - Optional cap shapes at the start and end.
    * - ``origin``
      - ``None`` or point
@@ -68,18 +63,25 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=8)``
      - Geometric transform applied when the element is created.
+   * - ``on_grid``
+     - ``bool``
+     - ``True``
+     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.FWG_COR``
      - Technology layer where the polyline is drawn.
 
+``miter_limit`` is deprecated. Omit it in new code.
+
 Basic Usage
 -----------
 
-The first example exercises width, offset, tangent, corner, extension, and
-transform controls. The second shows a constant-width polyline.
-``cap_polyline`` uses simple raw coordinates without a transform so its rounded
-start and triangular end can be inspected directly.
+The first example exercises ``raw_end_orientations`` and ``extension``, with
+a start angle of ``math.pi`` to point the extension outward. The next two
+show a rotated polyline and a taper in width and offset. The last two use
+straight point sequences so the round and triangular ``line_cap`` shapes can
+be inspected directly.
 
 .. code-block:: python
 
@@ -90,45 +92,68 @@ start and triangular end can be inspected directly.
 
    TECH = get_technology()
 
-   tapered_polyline = fp.el.Polyline(
+   # End extensions
+   extended_polyline = fp.el.Polyline(
        raw_polyline_points=[(0, 0), (10, 0), (16, 6), (22, 2)],
-       stroke_width=2,
-       final_stroke_width=5,
-       stroke_offset=-0.5,
-       final_stroke_offset=0.8,
-       taper_function=fp.TaperFunction.LINEAR,
-       raw_end_orientations=(0, -math.pi / 4),
-       miter_limit=4,
+       stroke_width=3,
+       raw_end_orientations=(math.pi, -math.pi / 4),
        extension=(2, 2),
-       line_cap=(None, None),
        origin=(-15, -3),
-       transform=fp.rotate(degrees=8),
        layer=TECH.LAYER.FWG_COR,
    )
 
+   # Rotate a constant-width polyline with export-grid sampling
    constant_polyline = fp.el.Polyline(
        raw_polyline_points=[(-8, -8), (0, -3), (8, -8)],
        stroke_width=2,
-       origin=(18, 0),
+       origin=(25, 0),
+       transform=fp.rotate(degrees=8),
+       on_grid=True,
        layer=TECH.LAYER.M1_DRW,
    )
 
-   cap_polyline = fp.el.Polyline(
-       raw_polyline_points=[(-15, -17), (-5, -17), (3, -11)],
+   # Taper the width and offset along a polyline
+   tapered_polyline = fp.el.Polyline(
+       raw_polyline_points=[(12, -15), (21, -12), (30, -15)],
+       stroke_width=2,
+       final_stroke_width=4,
+       stroke_offset=-0.5,
+       final_stroke_offset=0.8,
+       taper_function=fp.TaperFunction.LINEAR,
+       layer=TECH.LAYER.FWG_COR,
+   )
+
+   # Round caps
+   round_caps = fp.el.Polyline(
+       raw_polyline_points=[(-15, -17), (3, -17)],
+       stroke_width=5,
+       line_cap=(fp.el.LineCapRound(), fp.el.LineCapRound()),
+       layer=TECH.LAYER.N_DRW,
+   )
+
+   # Triangular caps
+   triangular_caps = fp.el.Polyline(
+       raw_polyline_points=[(-15, -25), (3, -25)],
        stroke_width=5,
        line_cap=(
-           fp.el.LineCapRound(),
-           fp.el.LineCapTriangle(ratio=0.6),
+           fp.el.LineCapTriangle(ratio=-0.6),
+           fp.el.LineCapTriangle(ratio=-0.6),
        ),
        layer=TECH.LAYER.N_DRW,
    )
 
    examples = fp.Device(
        name="polyline_examples",
-       content=[tapered_polyline, constant_polyline, cap_polyline],
+       content=[
+           extended_polyline,
+           constant_polyline,
+           tapered_polyline,
+           round_caps,
+           triangular_caps,
+       ],
    )
    fp.plot(examples)
 
 .. image:: image/elem_polyline.png
-   :alt: Polyline and untransformed line cap examples
+   :alt: Bent polylines above separate straight examples with round and triangular caps
    :align: center

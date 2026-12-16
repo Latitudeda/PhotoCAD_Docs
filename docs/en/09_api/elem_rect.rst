@@ -37,11 +37,6 @@ Parameters
      - ``Optional[Point2D]``
      - ``(8, -3)``
      - Places the rectangle by its bottom-left coordinate.
-   * - ``origin``
-     - ``Optional[Point2D]``
-     - ``(20, 0)``
-     - Legacy placement coordinate supported by the factory function.
-       New code should use ``center`` or ``bottom_left``.
    * - ``center``
      - ``Optional[Point2D]``
      - ``(0, 0)``
@@ -55,24 +50,32 @@ Parameters
      - ``TECH.LAYER.FWG_COR``
      - Technology layer where the rectangle is drawn.
 
+Specify ``center`` or ``bottom_left`` to place the rectangle. The legacy
+``origin`` argument is deprecated. Use ``center`` for the same placement.
+
 Basic Usage
 -----------
 
-The following examples cover every parameter listed above. They demonstrate
-center placement, bottom-left placement, and the legacy ``origin`` placement
-accepted by the factory function.
+The examples demonstrate center and bottom-left placement. The last
+rectangle is shifted with ``transform`` and carries a custom property.
 
 .. code-block:: python
 
+    import fnpcell.all as fp
+    from gpdk.technology import get_technology
+
+    TECH = get_technology()
+
+    # Center placement with a uniform corner radius
     rect_center = fp.el.Rect(
         width=10,
         height=8,
         corner_radius=2,
         center=(0, 0),
-        transform=fp.translate(0, 1),
         layer=TECH.LAYER.FWG_COR,
     )
 
+    # Bottom-left placement with individual corner radii
     rect_bottom_left = fp.el.Rect(
         width=8,
         height=6,
@@ -81,12 +84,21 @@ accepted by the factory function.
         layer=TECH.LAYER.M1_DRW,
     )
 
-    rect_origin = fp.el.Rect(
+    # Translation and element metadata
+    rect_translated = fp.el.Rect(
         width=6,
         height=4,
-        origin=(20, 0),
+        center=(20, 0),
+        transform=fp.translate(0, 2),
         layer=TECH.LAYER.N_DRW,
+        properties=[fp.Property("example", ("translated_rect",))],
     )
+
+    examples = fp.Device(
+        name="rect_examples",
+        content=[rect_center, rect_bottom_left, rect_translated],
+    )
+    fp.plot(examples)
 
 .. image:: image/elem_rect_basic.png
    :align: center

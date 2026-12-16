@@ -45,6 +45,10 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=5)``
      - Geometric transform applied when the element is created.
+   * - ``glyph_as_cell``
+     - ``bool`` or ``None``
+     - ``True``
+     - Use ``True`` to create glyph cell references. ``None`` uses the default.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.TEXT_NOTE``
@@ -53,8 +57,10 @@ Parameters
 Basic Usage
 -----------
 
-The font object is imported from the GPDK technology. ``at`` and ``anchor``
-together determine the label placement.
+The font object is imported from the GPDK technology. The first example sets
+``highlight`` and creates glyph cell references with ``glyph_as_cell``. In
+the second, ``at`` and ``anchor`` determine the placement and ``transform``
+rotates the label.
 
 .. code-block:: python
 
@@ -64,24 +70,24 @@ together determine the label placement.
 
    TECH = get_technology()
 
+   # Highlighted GPDK font with glyph cell references
    label = fp.el.Label(
        content="PHOTOCAD",
        highlight=True,
-       anchor=fp.Alignment.MIDDLE_CENTER,
-       at=(0, 0),
        font=FONT,
        font_size=8,
-       transform=fp.rotate(degrees=5),
        layer=TECH.LAYER.TEXT_NOTE,
+       glyph_as_cell=True,
    )
 
+   # Placement and rotation
    secondary = fp.el.Label(
        content="LABEL",
-       highlight=False,
        anchor=fp.Alignment.MIDDLE_CENTER,
        at=(0, -12),
        font=FONT,
        font_size=6,
+       transform=fp.rotate(degrees=5),
        layer=TECH.LAYER.M1_DRW,
    )
 

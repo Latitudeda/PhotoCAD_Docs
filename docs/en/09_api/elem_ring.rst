@@ -32,8 +32,7 @@ Parameters
    * - ``initial_degrees``
      - ``None``, ``float``, or sequence of ``float``
      - ``30``
-     - Initial angle in degrees. Do not use it together with
-       ``initial_radians`` in the same instance.
+     - Initial angle in degrees.
    * - ``final_radians``
      - ``None``, ``float``, or sequence of ``float``
      - ``3 * math.pi / 2``
@@ -41,8 +40,7 @@ Parameters
    * - ``final_degrees``
      - ``None``, ``float``, or sequence of ``float``
      - ``300``
-     - Final angle in degrees. Do not use it together with ``final_radians``
-       in the same instance.
+     - Final angle in degrees.
    * - ``angle_step``
      - ``None`` or ``float``
      - ``math.radians(2)``
@@ -60,11 +58,16 @@ Parameters
      - ``TECH.LAYER.FWG_COR``
      - Technology layer where the element is drawn.
 
+Each angle accepts a single value for both boundaries or an ``(outer, inner)``
+pair. Radians take precedence when both units are supplied for the same
+endpoint.
+
 Basic Usage
 -----------
 
-Use either degrees or radians to delimit an annular sector. A complete ring
-can be created by omitting all four angle parameters.
+Use either degrees or radians to delimit an annular sector. The last example
+omits the angle parameters for a complete ring and shows angular sampling
+with ``angle_step`` and placement with ``transform``.
 
 .. code-block:: python
 
@@ -75,17 +78,17 @@ can be created by omitting all four angle parameters.
 
    TECH = get_technology()
 
+   # Sector angles in degrees
    ring_degrees = fp.el.Ring(
        outer_radius=8,
        inner_radius=4,
        initial_degrees=30,
        final_degrees=300,
-       angle_step=math.radians(2),
        origin=(-11, 0),
-       transform=fp.rotate(degrees=15),
        layer=TECH.LAYER.FWG_COR,
    )
 
+   # Sector angles in radians
    ring_radians = fp.el.Ring(
        outer_radius=7,
        inner_radius=3,
@@ -95,12 +98,21 @@ can be created by omitting all four angle parameters.
        layer=TECH.LAYER.M1_DRW,
    )
 
+   # Complete ring with an explicit angular sampling step and translation
+   ring_complete = fp.el.Ring(
+       outer_radius=7,
+       inner_radius=4,
+       angle_step=math.radians(2),
+       transform=fp.translate(0, -17),
+       layer=TECH.LAYER.FWG_COR,
+   )
+
    examples = fp.Device(
        name="ring_examples",
-       content=[ring_degrees, ring_radians],
+       content=[ring_degrees, ring_radians, ring_complete],
    )
    fp.plot(examples)
 
 .. image:: image/elem_ring.png
-   :alt: Ring examples using degrees and radians
+   :alt: Two ring sectors and a complete ring
    :align: center

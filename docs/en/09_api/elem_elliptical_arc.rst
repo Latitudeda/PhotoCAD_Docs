@@ -71,7 +71,7 @@ Parameters
      - Straight extension lengths at the start and end of the arc.
    * - ``line_cap``
      - ``Tuple[Optional[ILineCap], Optional[ILineCap]]``
-     - ``(fp.el.LineCapRound(), fp.el.LineCapRound())``
+     - ``(None, None)``
      - Optional cap shapes at the start and end of the arc.
    * - ``origin``
      - ``Optional[Point2D]``
@@ -81,6 +81,10 @@ Parameters
      - ``Affine2D``
      - ``fp.translate(0, 1)``
      - Applies a geometric transform when the element is created.
+   * - ``on_grid``
+     - ``bool``
+     - ``True``
+     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.M1_DRW``
@@ -88,55 +92,77 @@ Parameters
 
 For a two-value ``radius``, the first value is parallel to the x-axis and the
 second is parallel to the y-axis. When no initial or final angle is specified,
-the element follows a full ``360``-degree elliptical path.
+the element follows a full ``360``-degree elliptical path. Radians take
+precedence when both units are supplied for the same endpoint.
 
 Basic Usage
 -----------
 
-The first two examples cover the radius, angle, taper, extension, and transform
-parameters. ``cap_arc`` isolates ``line_cap`` on a fixed-width elliptical arc
-without a transform, making the two end shapes easier to inspect.
+The first two examples cover the radius and angle parameters, width taper,
+and ``angle_step``. The third varies the stroke offset. The last shows
+``extension`` and ``transform``, with ``line_cap=(None, None)`` for the
+default ends.
 
 .. code-block:: python
 
+    import fnpcell.all as fp
+    from gpdk.technology import get_technology
+
+    TECH = get_technology()
+
+    # Separate horizontal and vertical radii with a width taper
     elliptical_degrees = fp.el.EllipticalArc(
         radius=(12, 7),
         initial_degrees=20,
         final_degrees=220,
-        angle_step=0.04,
         stroke_width=1.5,
         final_stroke_width=3,
-        stroke_offset=0.25,
-        final_stroke_offset=1,
         taper_function=fp.TaperFunction.LINEAR,
-        extension=(1, 2),
-        line_cap=(None, None),
-        origin=(0, 0),
-        transform=fp.translate(0, 1),
         layer=TECH.LAYER.M1_DRW,
     )
 
+    # Equal radii with radian angles and export-grid sampling
     elliptical_radians = fp.el.EllipticalArc(
         radius=7,
         initial_radians=0,
         final_radians=2.4,
+        angle_step=0.04,
+        on_grid=True,
         stroke_width=1.2,
         origin=(26, 0),
         layer=TECH.LAYER.N_DRW,
     )
 
-    cap_arc = fp.el.EllipticalArc(
-        radius=(9, 5),
-        initial_degrees=200,
-        final_degrees=340,
-        stroke_width=4,
-        line_cap=(
-            fp.el.LineCapRound(),
-            fp.el.LineCapTriangle(ratio=0.6),
-        ),
-        origin=(14, -15),
-        layer=TECH.LAYER.FWG_COR,
+    # Offset taper at a constant stroke width
+    elliptical_offset = fp.el.EllipticalArc(
+        radius=(12, 7),
+        initial_degrees=20,
+        final_degrees=220,
+        stroke_width=1.5,
+        stroke_offset=0.25,
+        final_stroke_offset=1,
+        origin=(0, -22),
+        layer=TECH.LAYER.M1_DRW,
     )
+
+    # Straight extensions with default caps, translated upward
+    elliptical_extended = fp.el.EllipticalArc(
+        radius=(8, 5),
+        initial_degrees=0,
+        final_degrees=135,
+        stroke_width=1.2,
+        extension=(1, 2),
+        line_cap=(None, None),
+        origin=(26, -22),
+        transform=fp.translate(0, 1),
+        layer=TECH.LAYER.N_DRW,
+    )
+
+    examples = fp.Device(
+        name="elliptical_arc_examples",
+        content=[elliptical_degrees, elliptical_radians, elliptical_offset, elliptical_extended],
+    )
+    fp.plot(examples)
 
 .. image:: image/elem_elliptical_arc_basic.png
    :align: center

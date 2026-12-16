@@ -42,7 +42,9 @@ Parameters
 Basic Usage
 -----------
 
-Use ``anchor`` and ``at`` to place text relative to a known point.
+Use ``anchor`` and ``at`` to place text relative to a known point, or use
+``transform`` to shift it. The explicit axis limits keep the text visible in
+the preview. Use ``fp.el.Label`` for polygon lettering.
 
 .. code-block:: python
 
@@ -52,14 +54,15 @@ Use ``anchor`` and ``at`` to place text relative to a known point.
 
    TECH = get_technology()
 
+   # Shift an annotation above the origin
    input_text = fp.el.Text(
        content="INPUT",
        anchor=fp.Alignment.MIDDLE_CENTER,
-       at=(0, 4),
-       transform=fp.rotate(degrees=10),
+       transform=fp.translate(0, 4),
        layer=TECH.LAYER.TEXT_NOTE,
    )
 
+   # Place an annotation at a specified point
    output_text = fp.el.Text(
        content="OUTPUT",
        anchor=fp.Alignment.MIDDLE_CENTER,
@@ -71,15 +74,12 @@ Use ``anchor`` and ``at`` to place text relative to a known point.
        name="text_examples",
        content=[input_text, output_text],
    )
-   fp.plot(examples)
-   plt.xlim(-10, 10)
-   plt.ylim(-8, 8)
-
-``Text`` does not create filled polygon geometry and therefore does not
-contribute to automatic polygon bounds. The explicit axis limits keep the
-text visible in the preview. Use ``fp.el.Label`` when the characters must be
-converted into polygon lettering.
+   with plt.ion():
+       fp.plot(examples)
+       layout_axes = plt.gcf().axes[0]
+       layout_axes.set(xlim=(-10, 10), ylim=(-8, 8))
+   plt.show()
 
 .. image:: image/elem_text.png
-   :alt: Empty polygon preview expected for Text elements
+   :alt: INPUT and OUTPUT text annotations in the layout preview
    :align: center

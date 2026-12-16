@@ -36,8 +36,7 @@ Parameters
    * - ``initial_degrees``
      - ``None``, ``float``, or sequence of ``float``
      - ``20``
-     - Initial angle in degrees. Do not use it together with
-       ``initial_radians`` in the same instance.
+     - Initial angle in degrees.
    * - ``final_radians``
      - ``None``, ``float``, or sequence of ``float``
      - ``7 * math.pi / 4``
@@ -45,8 +44,7 @@ Parameters
    * - ``final_degrees``
      - ``None``, ``float``, or sequence of ``float``
      - ``300``
-     - Final angle in degrees. Do not use it together with ``final_radians``
-       in the same instance.
+     - Final angle in degrees.
    * - ``angle_step``
      - ``None`` or ``float``
      - ``math.radians(2)``
@@ -64,11 +62,16 @@ Parameters
      - ``TECH.LAYER.FWG_COR``
      - Technology layer where the element is drawn.
 
+Each angle accepts a single value for both boundaries or an ``(outer, inner)``
+pair. Radians take precedence when both units are supplied for the same
+endpoint.
+
 Basic Usage
 -----------
 
 The first instance uses degrees and different x- and y-radii. The second
-instance uses radians and equal radii.
+instance uses radians and equal radii. The last sets ``angle_step`` and
+``transform`` on a complete elliptical ring.
 
 .. code-block:: python
 
@@ -79,17 +82,17 @@ instance uses radians and equal radii.
 
    TECH = get_technology()
 
+   # Different x- and y-radii with angles in degrees
    ring_degrees = fp.el.EllipticalRing(
        outer_radius=(10, 6),
        inner_radius=(6, 3),
        initial_degrees=20,
        final_degrees=300,
-       angle_step=math.radians(2),
        origin=(-12, 0),
-       transform=fp.rotate(degrees=10),
        layer=TECH.LAYER.FWG_COR,
    )
 
+   # Equal x- and y-radii with angles in radians
    ring_radians = fp.el.EllipticalRing(
        outer_radius=8,
        inner_radius=4,
@@ -99,12 +102,22 @@ instance uses radians and equal radii.
        layer=TECH.LAYER.M1_DRW,
    )
 
+   # Complete elliptical ring with an explicit sampling step and rotation
+   ring_complete = fp.el.EllipticalRing(
+       outer_radius=(10, 6),
+       inner_radius=(6, 3),
+       angle_step=math.radians(2),
+       origin=(0, -18),
+       transform=fp.rotate(degrees=10),
+       layer=TECH.LAYER.FWG_COR,
+   )
+
    examples = fp.Device(
        name="elliptical_ring_examples",
-       content=[ring_degrees, ring_radians],
+       content=[ring_degrees, ring_radians, ring_complete],
    )
    fp.plot(examples)
 
 .. image:: image/elem_elliptical_ring.png
-   :alt: EllipticalRing examples using degrees and radians
+   :alt: Two elliptical ring sectors and a complete elliptical ring
    :align: center
