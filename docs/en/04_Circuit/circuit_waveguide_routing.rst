@@ -28,6 +28,50 @@ Here's a comparison of the three options:
 
 Among them, ``fp.LinkBetween`` allows the ``straight_type`` and ``bend_factory`` to be specified for an individual connection. ``LINKER`` uses a predefined routing configuration, so these parameters do not need to be specified again when using the linker. The ``>>`` operator defines the connection relationship and can include intermediate routing points.
 
+**Parameters of ``fp.LinkBetween``:**
+
++---------------------+--------------------------------------------------+--------------------------------------------------+
+| Parameter           | Description                                      | Usage Example                                    |
++=====================+==================================================+==================================================+
+|``start``            | Starting terminal of the connection.             | start=cell1["op_0"]                              |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``end``              | Ending terminal of the connection.               | end=cell2["op_0"]                                |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``path_control``     | Defines intermediate routing points or           | Jump to :ref:`path_control <path_control>`       |
+|                     | coordinate constraints.                          |                                                  |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``target_length``    | Specifies the target total length of the link.   | Jump to :ref:`target_length <target_length>`     |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``match_uturns``     | Specifies which U-turns are extended to          | match_uturns=[0] # the first U-turn              |
+|                     | achieve the target length.                       |                                                  |
+|                     |                                                  | match_uturns=[0, 1] # the first two U-turns      |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``flyline_layer``    | Specifies the layer used to display flylines.    | flyline_layer=TECH.LAYER.FLYLINE_LAYER           |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``route_debug_layer``| Specifies the layer used to display routing      | route_debug_layer=TECH.LAYER.TEXT                |
+|                     | debug information.                               |                                                  |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``straight_type``    | Specifies the straight waveguide type.           | straight_type=TECH.WG.SWG.C.WIRE                 |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``bend_factory``     | Specifies the bend waveguide factory.            | bend_factory=TECH.WG.SWG.C.WIRE.BEND_EULER       |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``start_factory``    | Specifies the adapter factory or the length      | Refer to `example_link_between_start_factory.py` |
+|                     | of the straight waveguide at the start.          | in ``gpdk>examples``, or use start_factory=20    |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``end_factory``      | Specifies the adapter factory or the length      | Refer to `example_link_between_start_factory.py` |
+|                     | of the straight waveguide at the end.            | in ``gpdk>examples``, or use end_factory=20      |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``min_straight``     | Sets the minimum straight waveguide length.      | min_straight=10                                  |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``linking_policy``   | Specifies the routing policy.                    | linking_policy=TECH.LINKING_POLICY.DEFAULT       |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``auto_transition``  | Configures automatic waveguide transitions.      | Jump to :ref:`auto_transition <auto_transition>` |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``transform``        | Applies an affine transformation to the link.    | transform=fp.rotate(degrees=-5)                  |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+|``name``             | Specifies the name of the generated link.        | name="waveguide_link"                            |
++---------------------+--------------------------------------------------+--------------------------------------------------+
+
 Examples
 ~~~~~~~~~~~~~~~~~
 
@@ -70,6 +114,8 @@ Examples
         insts += link_3
 
 .. image:: image/routing_1.png
+
+.. _auto_transition:
 
 The ``auto_transition`` parameter of ``fp.LinkBetween`` allows customizing the automatic transition behavior for a single connection. If supported by the transition configuration, the taper slope can be temporarily adjusted without modifying the global PDK settings.
 
@@ -186,6 +232,8 @@ Use ``fp.Linked`` to create a device that contains multiple waveguide connection
 
 .. image:: image/routing_4.png
 
+.. _path_control:
+
 Path control
 ------------------------------
 
@@ -209,7 +257,7 @@ Use ``fp.until_x()`` and ``fp.until_y()`` to constrain the route to pass through
 
 .. image:: image/path_1.png
 
-Alternatively, use ``fp.Waypoint(x, y, angle)`` to guide the waveguide through the control points, where x and y specify the coordinates and angle specifies the waveguide direction in degrees at each point. The example routes the waveguide through the points (-50, 10), (0, 50), and (50, 10), respectively.
+Alternatively, use ``fp.Waypoint(x, y, angle)`` to guide the waveguide through the control points, where x and y specify the coordinates and angle specifies the waveguide direction in degrees at each point. The example routes the waveguide through the points (-50, 10), (0, 50), and (50, 10), respectively. Similar to the usual angles in the four quadrants of the X-Y coordinate system, 0° with 360° facing right, 90° with -270° facing up, 180° with -180° facing left, and 270° with -90° facing down.
 
 .. code-block:: python
 
@@ -253,6 +301,8 @@ Routing controls can also be defined relative to the starting port, ending port,
 
 This allows the routing path to be defined relative to the port positions and previously specified turning points, rather than relying entirely on fixed absolute coordinates.
 
+.. _target_length:
+
 Target length
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -273,4 +323,4 @@ The ``target_length`` parameter of ``fp.LinkBetween`` specifies the desired tota
 
 .. note::
 
-    To use ``target_length``, the routing path must contain a U-turn with sufficient room for length adjustment. If the automatically generated path does not provide such a U-turn, you can use ``path_control`` to manually define one by adding appropriate waypoints.
+    To use ``target_length``, the routing path must contain a U-turn with sufficient room for length adjustment. If the automatically generated path does not provide such a U-turn, you can use ``path_control`` to manually define the routing path and create one.

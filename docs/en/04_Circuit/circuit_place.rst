@@ -15,8 +15,8 @@ translated
 
 * Usage: insts.translated()
 * parameters: `tx`, `ty`
-* ``Straight().translated(10, 20)``: Translates the cell by 10 units along the x-axis and 10 units along the y-axis.
-* The origin of the cell can be defined in the PCell
+* ``Straight().translated(10, 10)``: Translates the cell by 10 units along the x-axis and 10 units along the y-axis. The translation is applied as an offset to the cell's existing coordinates. (Place a prototype at the origin for comparison.)
+* The origin of the cell can be defined in the PCell.
 
 .. image:: image/trans_1.png
 
@@ -24,12 +24,12 @@ scaled
 ---------------
 
 * Usage: insts.scaled()
-* parameters: `sx`, `sy`, `origin`
+* parameters: `sx`, `sy`, `origin`, `inplace`
 * ``Straight().scaled(3)``: Scales the cell by a factor of 2 along both axes.
 
 .. code-block:: python
 
-    Straight().scaled(3).translated(0,10)
+    Straight().scaled(3).translated(0, 10)
 
 .. image:: image/scaled_1.png
 
@@ -37,23 +37,36 @@ scaled
 
 .. code-block:: python
 
-    Straight().scaled(3, 2).translated(0,10)
+    Straight().scaled(3, 2).translated(0, 10)
 
 .. image:: image/scaled_2.png
 
-* ``origin`` specifies the scaling center.
+* ``origin``: Specifies the scaling center.
 
 .. code-block:: python
 
-    Straight().scaled(3, 2, origin=(10,0)).translated(0,10)
+    Straight().scaled(3, 2, origin=(10, 0)).translated(0, 10)
 
 .. image:: image/scaled_3.png
+
+* ``inplace``: Controls the transformation origin.
+
+.. code-block:: python
+
+    Straight().translated(0, 10).scaled(2, inplace=True) # Straight().translated(0, 10).scaled(2, inplace=False)
+    # Apply translated() before scaled() to make the positional difference between the two scaling modes visible.
+
+.. image:: image/scaled_4.png
+
+**inplace=False** (default): Scales the device relative to the origin (0, 0), so its center moves from (0, 10) to (0, 20).
+
+**inplace=True**: Scales the device relative to its own position, so its center remains at (0, 10).
 
 rotated
 ---------------
 
 * Usage: insts.rotated()
-* parameters: `degrees`, `radians`, `origin`
+* parameters: `degrees`, `radians`, `origin`, `inplace`
 * ``Straight().rotated(degrees=90)``: Rotates the cell by 90 degrees around the origin.
 
 .. image:: image/rotated_1.png
@@ -67,12 +80,25 @@ rotated
 
 .. image:: image/rotated_3.png
 
+* ``inplace``: Controls the transformation origin.
+
+.. code-block:: python
+
+    Straight().translated(0, 10).rotated(degrees=90, inplace=True) # Straight().translated(0, 10).rotated(degrees=90, inplace=False)
+    # Apply translated() before rotated() to make the positional difference between the two scaling modes visible.
+
+.. image:: image/rotated_4.png
+
+**inplace=False** (default): Rotates the device around the origin (0, 0), so the straight waveguide moves from (0, 10) to (-10, 0) after a 90° rotation.
+
+**inplace=True**: Rotates the device relative to its own position, so the straight waveguide rotates 90° in place at (0, 10), keeping its center unchanged.
+
 mirrored
 ---------------
 
 * Usage: insts.*_mirrored()
-* Parameters: `x` for ``h_mirrored()``, `y` for ``v_mirrored()``, `origin` for ``c_mirrored()``
-* ``Mzm().h_mirrored(x = 150)``: the cell with regard to the ``x = 150``.
+* Parameters: `x` for ``h_mirrored()``, `y` for ``v_mirrored()``, `origin` for ``c_mirrored()``，`inplace` for all three methods.
+* ``Mzm().h_mirrored(x = 150)``: Mirrors the cell with regard to the ``x = 150``.
 
 .. image:: image/mirrored_1.png
 
@@ -80,9 +106,22 @@ mirrored
 
 .. image:: image/mirrored_2.png
 
-* ``Straight().c_mirrored(origin=(100, 50))``: Mirrors the cell with regard to the origin (100, 50).
+* ``Mzm().c_mirrored(origin=(100, 50))``: Mirrors the cell with regard to the origin (100, 50).
 
 .. image:: image/mirrored_3.png
+
+* ``inplace``: Controls the transformation origin.
+
+.. code-block:: python
+
+    Mzm().translated(200, 200).h_mirrored(inplace=True) # Mzm().translated(200, 200).h_mirrored(inplace=False)
+    # Apply translated() before h_mirrored() to make the positional difference between the two scaling modes visible.
+
+.. image:: image/mirrored_4.png
+
+**inplace=False** (default): Mirrors the device with regard to the ``x = 0`` (h_mirrored) / ``y = 0`` (v_mirrored) / ``(0, 0)`` (c_mirrored), so the device moves from (200, 200) to (-200, 200) after the mirror operation.
+
+**inplace=True**: Mirrors the device relative to its own position, so the device remains at (200, 200) and is flipped about its central axis.
 
 place
 ---------------
@@ -152,3 +191,46 @@ This function positions a device by aligning its port with a specified coordinat
     # Places the top left corner of the device at (0, 0).
 
 .. image:: image/place_7.png
+
+Connected
+-------------
+
+The ``fp.Connected`` function combines multiple devices by defining connections between their ports. It uses the ``joints`` parameter to specify which ports are connected and the ``ports`` parameter to define the external ports of the resulting device. This function returns a cell reference (``ICellRef``), allowing the connected devices to be treated as a single cell.
+
+* **Name:** The ``name`` parameter specifies the name of the resulting cell.
+
+* **Joint connections:** The ``joints`` parameter defines the port connections between devices. Each connection is specified using the ``<=`` operator, with the two ports on either side representing a connection pair.
+
+* **External ports:** The ``ports`` parameter specifies which ports of the connected devices are exposed as the external ports of the resulting cell. The ``with_name()`` method can be used to assign new names to these ports.
+
+.. code-block:: python
+
+        swg2mwg_0 = pdk.SWG2MWGTransition(name="0", swg_type=TECH.WG.SWG.C.WIRE, mwg_type=TECH.WG.MWG.C.WIRE)
+        swg2mwg_1 = pdk.SWG2MWGTransition(name="1", swg_type=TECH.WG.SWG.C.WIRE, mwg_type=TECH.WG.MWG.C.WIRE)
+        swg2mwg_spacing = fp.distance_between(swg2mwg_0["op_0"].position, swg2mwg_1["op_1"].position)
+        sbend_pair = pdk.SBendCircularPair(left_spacing=90, right_spacing=swg2mwg_spacing, bend_degrees=30, waveguide_type=TECH.WG.MWG.C.WIRE)
+        mwg_gc_0 = pdk.GratingCoupler(name="0", waveguide_type=TECH.WG.MWG.C.WIRE)
+        mwg_gc_1 = pdk.GratingCoupler(name="1", waveguide_type=TECH.WG.MWG.C.WIRE)
+        s_0 = pdk.Straight(name="0", length=10, waveguide_type=TECH.WG.SWG.C.WIRE)
+        s_1 = pdk.Straight(name="1", length=10, waveguide_type=TECH.WG.SWG.C.WIRE)
+
+        connected = fp.Connected(
+            name="Connected",
+            joints=[
+                swg2mwg_0["op_1"] <= sbend_pair["op_3"],
+                swg2mwg_1["op_1"] <= sbend_pair["op_2"],
+                sbend_pair["op_0"] <= mwg_gc_0["op_0"],
+                sbend_pair["op_1"] <= mwg_gc_1["op_0"],
+                s_0["op_0"] <= swg2mwg_0["op_0"],
+                s_1["op_0"] <= swg2mwg_1["op_0"],
+            ],
+            ports=[
+                s_0["op_1"].with_name("op_0"),
+                s_0["op_1"].with_name("op_1"),
+            ],
+        )
+        insts += connected
+
+In this example, the waveguide transitions，sbends, grating couplers and straight waveguides are combined by defining their port connections in ``joints``. The remaining ports of the straight waveguides are exposed as the external ports of the resulting cell through ``ports``.
+
+.. image:: image/connected_1.png
