@@ -81,10 +81,6 @@ Parameters
      - ``Affine2D``
      - ``fp.translate(0, 2)``
      - Applies a geometric transform when the element is created.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.M1_DRW``
@@ -120,14 +116,13 @@ The third varies the stroke offset. The last shows ``extension`` and
         layer=TECH.LAYER.M1_DRW,
     )
 
-    # Radian angles and export-grid sampling
+    # Radian angles with an explicit sampling step
     arc_radians = fp.el.Arc(
         radius=6,
         stroke_width=1.5,
         initial_radians=0,
         final_radians=1.5708,
         angle_step=0.05,
-        on_grid=True,
         origin=(24, 0),
         layer=TECH.LAYER.N_DRW,
     )

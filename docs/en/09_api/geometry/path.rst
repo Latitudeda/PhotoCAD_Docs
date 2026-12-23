@@ -109,8 +109,9 @@ Basic Usage
 The first example follows GPDK's ``SBendCircular``, joining an arc and its
 mirrored copy with ``appended()``. The second follows the metal-routing
 fitting function in ``example_linked_elec_layers.py`` and uses a circular
-bend factory with ``smooth()``. The last uses ``stubbed()`` to chamfer an acute
-corner, following GPDK's ``FITTING_FUNCTION.STUBBED``.
+bend factory with ``smooth()``. The last shifts the same waypoints down by
+27 layout units and calls ``stubbed()`` with ``stub_right_angle=True`` to
+chamfer both 90° corners.
 
 The first figure marks the coordinates from ``curve_points``. Dotted lines
 show the input waypoints for the fitted paths. The second previews the
@@ -150,19 +151,19 @@ Save the example as a Python script and run it to export a GDS file in the
        bend_factory=fp.g.CircularBendFactory(radius=4),
    )
 
-   # Chamfer an acute interior corner in a metal route
-   stub_points = [(25, -35), (45, -35), (35, -35 + 10 * math.sqrt(3))]
+   # Repeat the route below the smooth path and chamfer both right angles
+   stub_points = [(x, y - 27) for x, y in smooth_points]
    stub_path = fp.g.Path.stubbed(
        stub_points,
        stub_width=4,
-       stub_right_angle=False,
+       stub_right_angle=True,
    )
 
    # Plot the sampled coordinates and the original waypoints
    examples = (
        ("Appended arcs", s_bend),
        ("Circular smoothing", smooth_path),
-       ("Stubbed corner", stub_path),
+       ("Stubbed corners", stub_path),
    )
    fig, ax = plt.subplots(num=2, figsize=(8.8, 6))
    for label, path in examples:
@@ -194,11 +195,11 @@ Save the example as a Python script and run it to export a GDS file in the
    plt.show()
 
 .. image:: ../image/geo_path_points.png
-   :alt: Path sample points for appended arcs, circular smoothing, and an acute corner chamfer, with the original waypoints
+   :alt: S-bend and two matching routes with rounded corners above and chamfered corners below
    :align: center
    :width: 640px
 
 .. image:: ../image/geo_path_basic.png
-   :alt: An S-bend waveguide and two metal traces generated from the Path examples
+   :alt: S-bend waveguide and two metal traces following the same route with circular bends and chamfers
    :align: center
    :width: 640px

@@ -52,10 +52,6 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=90)``
      - Transform applied in local ellipse coordinates. Defaults to the identity transform.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Snaps samples to the export grid before adding tangent helper points. Defaults to ``False``.
 
 The angles are ellipse parameters. In local coordinates, angle ``t`` in
 radians gives ``(rx * cos(t), ry * sin(t))``. Radians take precedence when
@@ -69,8 +65,8 @@ Basic Usage
 The first example sets the two radii and an angular range in degrees. The
 second uses a single radius and decreasing radian angles for a clockwise
 circular arc. The third repeats the first arc's radii and angles with a
-larger ``angle_step``. The last uses ``origin``, ``transform``, and ``on_grid``
-to rotate, place, and snap the arc.
+larger ``angle_step``. The last rotates the arc with ``transform`` and
+places it with ``origin``.
 
 The first figure marks the points returned by ``curve_points``. The second
 shows the layout preview generated with ``fp.el.Curve`` and ``fp.plot``.
@@ -113,20 +109,19 @@ Save the example as a Python script and run it to export a GDS file in the
        origin=(0, -15),
    )
 
-   # Rotate the ellipse and snap the samples to the export grid
-   arc_on_grid = fp.g.EllipticalArc(
+   # Rotate the arc in local coordinates, then place it
+   rotated_arc = fp.g.EllipticalArc(
        radius=(8.00033, 5.00033),
        final_degrees=90,
        origin=(24.00033, -15.00027),
        transform=fp.rotate(degrees=90),
-       on_grid=True,
    )
 
    examples = (
        ("Elliptical arc in degrees", arc_degrees),
        ("Circular arc in radians", arc_radians),
        ("30-degree step", arc_coarse),
-       ("Rotated, on grid", arc_on_grid),
+       ("Rotated and placed", rotated_arc),
    )
 
    # Plot the sampled coordinates in a separate figure from PhotoCAD's figure 1

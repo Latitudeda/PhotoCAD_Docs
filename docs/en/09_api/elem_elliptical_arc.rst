@@ -81,10 +81,6 @@ Parameters
      - ``Affine2D``
      - ``fp.translate(0, 1)``
      - Applies a geometric transform when the element is created.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.M1_DRW``
@@ -121,13 +117,12 @@ default ends.
         layer=TECH.LAYER.M1_DRW,
     )
 
-    # Equal radii with radian angles and export-grid sampling
+    # Equal radii with angles in radians and an explicit sampling step
     elliptical_radians = fp.el.EllipticalArc(
         radius=7,
         initial_radians=0,
         final_radians=2.4,
         angle_step=0.04,
-        on_grid=True,
         stroke_width=1.2,
         origin=(26, 0),
         layer=TECH.LAYER.N_DRW,

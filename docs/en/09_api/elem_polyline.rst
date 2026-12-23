@@ -63,10 +63,6 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=8)``
      - Geometric transform applied when the element is created.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.FWG_COR``
@@ -102,13 +98,12 @@ be inspected directly.
        layer=TECH.LAYER.FWG_COR,
    )
 
-   # Rotate a constant-width polyline with export-grid sampling
+   # Rotate a constant-width polyline
    constant_polyline = fp.el.Polyline(
        raw_polyline_points=[(-8, -8), (0, -3), (8, -8)],
        stroke_width=2,
        origin=(25, 0),
        transform=fp.rotate(degrees=8),
-       on_grid=True,
        layer=TECH.LAYER.M1_DRW,
    )
 
@@ -136,8 +131,8 @@ be inspected directly.
        raw_polyline_points=[(-15, -25), (3, -25)],
        stroke_width=5,
        line_cap=(
-           fp.el.LineCapTriangle(ratio=-0.6),
-           fp.el.LineCapTriangle(ratio=-0.6),
+           fp.el.LineCapTriangle(ratio=0.6),
+           fp.el.LineCapTriangle(ratio=0.6),
        ),
        layer=TECH.LAYER.N_DRW,
    )

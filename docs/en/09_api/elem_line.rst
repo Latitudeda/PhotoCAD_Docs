@@ -68,10 +68,6 @@ Line Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=5)``
      - Geometric transform applied when the element is created.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.FWG_COR``
@@ -169,7 +165,7 @@ and triangular ``line_cap`` shapes can be compared directly.
        layer=TECH.LAYER.FWG_COR,
    )
 
-   # Offset and rotate a line with export-grid sampling
+   # Offset and rotate a line
    offset_line = fp.el.Line(
        length=24,
        anchor=fp.Anchor.CENTER,
@@ -178,7 +174,6 @@ and triangular ``line_cap`` shapes can be compared directly.
        final_stroke_offset=1,
        origin=(-15, 0),
        transform=fp.rotate(degrees=5),
-       on_grid=True,
        layer=TECH.LAYER.FWG_COR,
    )
 
@@ -231,8 +226,8 @@ and triangular ``line_cap`` shapes can be compared directly.
        end=(10, -24),
        stroke_width=5,
        line_cap=(
-           fp.el.LineCapTriangle(ratio=-0.6),
-           fp.el.LineCapTriangle(ratio=-0.6),
+           fp.el.LineCapTriangle(ratio=0.6),
+           fp.el.LineCapTriangle(ratio=0.6),
        ),
        layer=TECH.LAYER.N_DRW,
    )

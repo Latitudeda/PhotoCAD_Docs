@@ -229,8 +229,8 @@ straight strips.
         layer=TECH.LAYER.FWG_COR,
         width=5,
         line_cap=(
-            fp.el.LineCapTriangle(ratio=-0.6),
-            fp.el.LineCapTriangle(ratio=-0.6),
+            fp.el.LineCapTriangle(ratio=0.6),
+            fp.el.LineCapTriangle(ratio=0.6),
         ),
     )
     triangular_caps = triangular_paint(line.translated(31, -35))

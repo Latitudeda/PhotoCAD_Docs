@@ -34,8 +34,8 @@ for element metadata.
 Geometry
 --------
 
-The ``fp.g`` API provides geometric curves, shapes, and regions that can be
-used to construct layout elements.
+The ``fp.g`` API provides curves, shapes, and regions for constructing
+layout elements.
 
 .. toctree::
    :maxdepth: 1
@@ -43,7 +43,6 @@ used to construct layout elements.
    geometry/arc
    geometry/bezier
    geometry/circle
-   geometry/collapsed_curve
    geometry/cosine_bend
    geometry/circular_bend
    geometry/circular_bend_factory
@@ -60,3 +59,24 @@ used to construct layout elements.
    geometry/regular_polygon
    geometry/ring
    geometry/polygon
+   geometry/shape
+
+Common Methods
+--------------
+
+.. toctree::
+   :maxdepth: 1
+
+   common_methods/boolean_operations
+
+Advanced Features
+-----------------
+
+Use these tools to simplify components for routing checks and remove
+dummy fill from protected areas.
+
+.. toctree::
+   :maxdepth: 1
+
+   layout_utilities/sketch_view
+   layout_utilities/dummy_fill_exclusion

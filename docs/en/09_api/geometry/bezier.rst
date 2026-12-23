@@ -37,10 +37,6 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=90)``
      - Transform applied to the local coordinates. Defaults to the identity transform.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Snaps samples to the export grid before adding tangent helper points. Defaults to ``False``.
 
 One intermediate control point gives a quadratic curve, and two give a
 cubic curve. The curve is sampled automatically, and ``curve_points``
@@ -50,8 +46,8 @@ Basic Usage
 -----------
 
 The first two examples use one and two control points. The third rotates
-the curve and places it with ``origin``. The last sets ``on_grid=True``:
-its start point at ``(28.00027, -9.00032)`` is sampled at ``(28.0, -9.0)``.
+the curve and places it with ``origin``. The last places its control point
+closer to the start, shifting the peak of the curve to the left.
 The first figure uses Matplotlib to mark the points returned by
 ``curve_points``. The second uses ``fp.el.Curve`` and ``fp.plot`` to show
 the layout preview.
@@ -83,19 +79,18 @@ Save the example as a Python script and run it to export a GDS file in the
        transform=fp.rotate(degrees=90),
    )
 
-   # Snap samples from off-grid coordinates to the export grid
-   on_grid = fp.g.Bezier(
+   # Shift the control point toward the start of the curve
+   asymmetric = fp.g.Bezier(
        start=(28.00027, -9.00032),
-       controls=[(37.00011, 1.00038)],
+       controls=[(33, 1.00038)],
        end=(46.00033, -9.00026),
-       on_grid=True,
    )
 
    examples = (
        ("Quadratic", quadratic),
        ("Cubic", cubic),
        ("Rotated and placed", placed),
-       ("On grid", on_grid),
+       ("Off-center control point", asymmetric),
    )
 
    # Plot the sampled coordinates in a separate figure from PhotoCAD's figure 1
@@ -125,7 +120,7 @@ Save the example as a Python script and run it to export a GDS file in the
    plt.show()
 
 .. image:: ../image/geo_bezier_points.png
-   :alt: Sample points for the quadratic, cubic, placed, and grid-aligned Bezier curves
+   :alt: Sample points for the quadratic, cubic, placed, and asymmetric Bezier curves
    :align: center
    :width: 640px
 

@@ -70,5 +70,6 @@ There are also several applications created by **Latitudeds** in the ``EXAMPLES`
    04_Circuit/index
    06_GPDK/index
    09_api/index
+   10_awg/index
 
 

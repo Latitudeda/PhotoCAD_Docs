@@ -60,10 +60,6 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=8)``
      - Geometric transform applied when the element is created.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Samples the centerline on the export grid. Defaults to ``False``.
    * - ``layer``
      - ``ILayer``
      - ``TECH.LAYER.FWG_COR``
@@ -111,14 +107,13 @@ two examples use straight centerlines so the round and triangular
        layer=TECH.LAYER.FWG_COR,
    )
 
-   # End extensions with export-grid sampling
+   # End extensions with a rotation
    extended_curve = fp.el.Curve(
        raw_curve,
        stroke_width=3,
        extension=(2, 3),
        origin=(30, -16),
        transform=fp.rotate(degrees=8),
-       on_grid=True,
        layer=TECH.LAYER.FWG_COR,
    )
 
@@ -143,8 +138,8 @@ two examples use straight centerlines so the round and triangular
        ),
        stroke_width=4,
        line_cap=(
-           fp.el.LineCapTriangle(ratio=-0.6),
-           fp.el.LineCapTriangle(ratio=-0.6),
+           fp.el.LineCapTriangle(ratio=0.6),
+           fp.el.LineCapTriangle(ratio=0.6),
        ),
        layer=TECH.LAYER.M1_DRW,
    )

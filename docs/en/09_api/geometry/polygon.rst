@@ -3,8 +3,8 @@ Polygon
 
 ``fp.g.Polygon`` creates a closed shape from an ordered sequence of vertices.
 Pass the shape to :doc:`fp.el.Polygon <../elem_polygon>` to draw it on a
-layout layer. GPDK's ``example_boolean_ops.py`` uses ``fp.g.Shape``, another
-name for ``fp.g.Polygon``, to define the boundary for an inversion.
+layout layer. See :doc:`Shape <shape>` for an example that uses the same
+class to define an inversion boundary from a device's bounding box.
 The class definition is in ``fnpcell`` > ``geometry`` > ``shape.pyi``.
 
 Parameters

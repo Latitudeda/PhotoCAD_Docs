@@ -60,10 +60,6 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=90)``
      - Transform applied in local bend coordinates. Defaults to the identity transform.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Snaps samples to the export grid before adding tangent helper points. Defaults to ``False``.
 
 The turning angle is normalized to within 180 degrees and must be nonzero
 after normalization. Positive turns go counterclockwise and negative turns
@@ -83,7 +79,8 @@ next two set ``p=0.5`` and use ``l_max`` on a clockwise bend, respectively.
 Two separate examples then set the angular limit in degrees and radians.
 In the radian example, the 60-degree limit exceeds half of the 90-degree
 turn, so the actual minimum radius increases from ``8`` to about ``9.24``.
-The last two examples show coarser sampling and grid-aligned placement.
+The last two examples show coarser sampling and a rotated bend at a new
+location.
 
 The first figure marks the points returned by ``curve_points``. The second
 shows the layout preview generated with ``fp.el.Curve`` and ``fp.plot``.
@@ -146,13 +143,12 @@ Save the example as a Python script and run it to export a GDS file in the
        origin=(24, -24),
    )
 
-   # Rotate the bend and snap its samples to the export grid
-   bend_on_grid = fp.g.EulerBend(
+   # Rotate the bend in local coordinates, then place it
+   rotated_bend = fp.g.EulerBend(
        radius_min=8,
        degrees=90,
        origin=(64.00027, -24.00032),
        transform=fp.rotate(degrees=90),
-       on_grid=True,
    )
 
    examples = (
@@ -162,7 +158,7 @@ Save the example as a Python script and run it to export a GDS file in the
        ("degrees_max = 30", bend_degrees_limit),
        ("radians_max = pi / 3", bend_radians_limit),
        ("15-degree step", bend_coarse),
-       ("Rotated, on grid", bend_on_grid),
+       ("Rotated and placed", rotated_bend),
    )
 
    # Plot the sampled coordinates in a separate figure from PhotoCAD's figure 1

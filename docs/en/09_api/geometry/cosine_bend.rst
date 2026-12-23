@@ -51,10 +51,6 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=90)``
      - Transform applied in local bend coordinates. Defaults to the identity transform.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Snaps samples to the export grid before adding tangent helper points. Defaults to ``False``.
 
 Supply a nonzero turning angle. Radians take precedence when both units are
 given. The angle is normalized to a turn within 180 degrees. Positive turns
@@ -69,7 +65,7 @@ The first example creates a 90-degree bend with default transitions and
 sampling. The second sets ``p=0.5``. The third sets ``l_max`` and uses a
 negative angle in radians for a clockwise bend. The fourth repeats the
 first bend's radius and angle with a larger ``angle_step``. The last uses
-``origin``, ``transform``, and ``on_grid`` to rotate, place, and snap the bend.
+``transform`` to rotate the bend and ``origin`` to place it.
 
 The first figure marks the points returned by ``curve_points``. The second
 shows the layout preview generated with ``fp.el.Curve`` and ``fp.plot``.
@@ -115,13 +111,12 @@ Save the example as a Python script and run it to export a GDS file in the
        origin=(0, -23),
    )
 
-   # Rotate the bend and snap its samples to the export grid
-   bend_on_grid = fp.g.CosineBend(
+   # Rotate the bend in local coordinates, then place it
+   rotated_bend = fp.g.CosineBend(
        radius_min=8,
        degrees=90,
        origin=(39.00027, -23.00032),
        transform=fp.rotate(degrees=90),
-       on_grid=True,
    )
 
    examples = (
@@ -129,7 +124,7 @@ Save the example as a Python script and run it to export a GDS file in the
        ("p = 0.5", bend_with_p),
        ("Clockwise, l_max = 3", bend_with_limit),
        ("15-degree step", bend_coarse),
-       ("Rotated, on grid", bend_on_grid),
+       ("Rotated and placed", rotated_bend),
    )
 
    # Plot the sampled coordinates in a separate figure from PhotoCAD's figure 1

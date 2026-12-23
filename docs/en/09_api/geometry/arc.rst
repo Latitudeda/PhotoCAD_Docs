@@ -50,10 +50,6 @@ Parameters
      - ``Affine2D``
      - ``fp.rotate(degrees=90)``
      - Transform applied in local arc coordinates before placement at ``origin``. Defaults to the identity transform.
-   * - ``on_grid``
-     - ``bool``
-     - ``True``
-     - Snaps samples to the export grid before adding tangent helper points. Defaults to ``False``.
 
 Radians take precedence if both units are supplied for the same endpoint.
 Increasing angles sweep counterclockwise, and decreasing angles sweep
@@ -63,9 +59,9 @@ Basic Usage
 -----------
 
 The first two examples set the angular range in degrees and radians. The
-third sets ``angle_step`` with ``math.radians(30)``. The last uses ``origin``,
-``transform``, and ``on_grid`` to place and sample the arc. The first plot
-marks each point from ``curve_points``. The second shows the layout preview
+third sets ``angle_step`` with ``math.radians(30)``. The last rotates the
+arc with ``transform`` and places it with ``origin``. The first plot marks
+each point from ``curve_points``. The second shows the layout preview
 generated with ``fp.el.Curve`` and ``fp.plot``.
 
 Save the example as a Python script and run it to export a GDS file in the
@@ -102,20 +98,19 @@ Save the example as a Python script and run it to export a GDS file in the
        origin=(0, -15),
    )
 
-   # Rotate the arc and snap its samples to the export grid
-   arc_on_grid = fp.g.Arc(
+   # Rotate the arc in local coordinates, then place it
+   rotated_arc = fp.g.Arc(
        radius=6.00033,
        final_degrees=90,
        origin=(24.00033, -15.00027),
        transform=fp.rotate(degrees=90),
-       on_grid=True,
    )
 
    examples = (
        ("Degrees, automatic step", arc_degrees),
        ("Radians, clockwise", arc_radians),
        ("30-degree step", arc_coarse),
-       ("Rotated, on grid", arc_on_grid),
+       ("Rotated and placed", rotated_arc),
    )
 
    # Plot the sampled coordinates in a separate figure from PhotoCAD's figure 1
@@ -150,6 +145,6 @@ Save the example as a Python script and run it to export a GDS file in the
    :width: 640px
 
 .. image:: ../image/geo_arc_basic.png
-   :alt: Arc centerlines illustrating angle units, coarser sampling, and grid-aligned placement
+   :alt: Arc centerlines illustrating angle units, coarser sampling, and rotation
    :align: center
    :width: 640px
