@@ -7,8 +7,8 @@ that form the trench. Use the operators directly for polygons on the
 same layer, or specify an output layer with ``fp.el.PolygonSet``.
 
 Each example runs as a separate Python script and exports a GDS file
-to the ``local`` folder. The figures show the geometry at each step.
-Labels and dashed outlines are guides for reading the figures.
+to the ``local`` folder. Each figure shows the PhotoCAD Layout View
+produced by the corresponding ``fp.plot()`` call.
 
 Polygon Set
 -----------
@@ -86,10 +86,11 @@ preserve individual polygons within each set.
 .. figure:: ../image/bool_polygon_set.png
    :align: center
    :width: 640px
-   :alt: Overlapping rectangles on two metal layers, shown separately and merged within each layer.
+   :alt: Two original rows of rectangles followed by separate and merged M1 polygons.
 
-   The dashed outlines show the original polygons. With ``union=True``,
-   each row becomes a single rectangle.
+   The top two rows show the original M2 and M1 rectangles. The third
+   row keeps the three M1 polygons separate. The bottom row shows
+   their union as a single rectangle.
 
 The first line prints ``3 1``. Each M1 rectangle covers 60 µm².
 The two overlaps each cover 18 µm², so the union covers 144 µm².
@@ -166,8 +167,10 @@ return ``False``.
    :width: 640px
    :alt: A rectangle and a circle followed by their union, intersection, difference and exclusive OR.
 
-   The filled areas show the results. Reversing the subtraction to
-   ``B - A`` leaves the right half of the circle.
+   Read each row from left to right. The top row shows A, B and their
+   union. The bottom row shows the intersection, difference and
+   exclusive OR. Reversing the subtraction to ``B - A`` leaves the
+   right half of the circle.
 
 Boolean Operations Across Layers
 --------------------------------
@@ -213,10 +216,11 @@ each subsequent operand removes material from it.
 .. figure:: ../image/bool_boolean_across_layers.png
    :align: center
    :width: 640px
-   :alt: A blue M1 rectangle and orange M2 circle produce four green results on MT.
+   :alt: An M1 rectangle and M2 circle produce four results on MT.
 
-   The four results on ``MT_DRW`` have the same outlines as the
-   corresponding single-layer operations.
+   The first two shapes are on ``M1_DRW`` and ``M2_DRW``. Toggle
+   ``MT_DRW`` to hide or show the four results. Their order matches
+   the single-layer example.
 
 Inversion
 ---------
@@ -267,8 +271,9 @@ different results depending on how the boundary is chosen.
    :width: 640px
    :alt: A cross inverted inside a padded frame and inside its exact bounding box.
 
-   A 2 µm margin connects the four corners around the cross. Using
-   the device bounds leaves four separate rectangles.
+   From left to right, the original cross, its inverse with a 2 µm
+   margin and its inverse within the device bounds. The margin
+   connects the four corners. Without it, four separate rectangles remain.
 
 Waveguide Trench Generation
 ---------------------------
@@ -307,12 +312,22 @@ the same operation to a waveguide with two 90° bends.
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
    fp.export_gds(library, file=output_file)
+   # Preview the original waveguide, then the exported trench.
+   fp.plot(device)
    fp.plot(library)
+
+.. figure:: ../image/bool_waveguide_original.png
+   :align: center
+   :width: 640px
+   :alt: The original waveguide with core and cladding on two layers.
+
+   The first Layout View shows the original waveguide. Toggle
+   ``FWG_COR`` and ``FWG_CLD`` to inspect each input separately.
 
 .. figure:: ../image/bool_waveguide_trench.png
    :align: center
    :width: 640px
-   :alt: The original waveguide, core, cladding and two trench strips following the bends.
+   :alt: Two trench strips on FWG_TRE following the bends.
 
    The two strips follow the core through both bends. The exported
    device contains only the trench polygons on ``FWG_TRE``.

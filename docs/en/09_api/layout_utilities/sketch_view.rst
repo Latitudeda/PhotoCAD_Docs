@@ -6,10 +6,17 @@ checking placement and routing. A sketch shows the space occupied by
 a component and marks the direction of its ports. Other instances keep
 their full geometry.
 
-Sketch View can reduce the time needed to generate a layout and export
-it to GDS, especially in circuits with many instances of complex
-components. The time saved depends on the complexity of the geometry
-and how much of the circuit you simplify.
+When adjusting a waveguide route between fixed components, sketch
+the components and keep the connecting waveguide in full detail.
+After the first run creates the sketches, you can reuse them while
+moving the route's waypoints.
+
+In a circuit with two 10 mm spiral delay lines, reusing their sketches
+reduced layout build and GDS export time by about **87%**
+(median across 12 route changes). This figure excludes Python startup,
+plotting and the initial sketch generation. For two components imported
+from GDS, the same routing task showed no consistent speedup.
+Switch back to the full layout for the final GDS export.
 
 Parameters
 ----------
@@ -145,9 +152,9 @@ cell is not reused.
    reading from left to right.
 
 The script previews the library and saves a GDS file under ``local``.
-The figures here use the exported geometry with instance labels added
-for comparison. Use ``pair_full.gds`` when you need the original device
-layers. The other files contain the simplified geometry.
+The Layout Views below show ``dc_0`` on the left and ``dc_1`` on the
+right. Use ``pair_full.gds`` when you need the original device layers.
+The other files contain the simplified geometry.
 
 Selecting Instances
 -------------------
@@ -160,7 +167,7 @@ from ``pdk.DirectionalCouplerBend``, so both appear as sketches.
    :align: center
    :alt: Two bounding boxes connected by the original pair of straight waveguides.
 
-   The orange arrows mark the ports of each coupler. Both links remain
+   The red arrows mark the ports of each coupler. Both links remain
    visible because only the coupler class was selected.
 
 Set ``view = "one"`` to select by instance name. The string ``"dc_1"``
