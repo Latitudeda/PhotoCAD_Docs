@@ -226,8 +226,8 @@ Inversion
 ---------
 
 ``inverted(bounding_shape)`` returns the area inside the boundary
-that the input polygons leave uncovered. The same cross gives two
-different results depending on how the boundary is chosen.
+that the input polygons leave uncovered. The U-shaped polygon below has an
+8 µm by 8 µm opening. Compare the inverse with and without a margin.
 
 .. code-block:: python
 
@@ -237,24 +237,27 @@ different results depending on how the boundary is chosen.
    TECH = get_technology()
    L = TECH.LAYER
 
-   # Make a cross from two overlapping bars.
-   bars = [
-       fp.el.Rect(width=w, height=h, center=(0, 0), layer=L.M1_DRW)
-       for w, h in [(16, 4), (4, 12)]
-   ]
-   device = fp.Device(name="cross", content=bars)
-   cross = device.polygon_set(layer=L.M1_DRW)
+   # Trace the outer edges and the opening of the U.
+   shape = fp.el.Polygon(
+       raw_shape=[
+           (-8, -6), (8, -6), (8, 6), (4, 6),
+           (4, -2), (-4, -2), (-4, 6), (-8, 6),
+       ],
+       layer=L.M1_DRW,
+   )
+   device = fp.Device(name="u_shape", content=[shape])
+   original = device.polygon_set(layer=L.M1_DRW)
 
    # Leave a 2 µm margin on each side.
    frame = fp.g.Rect(width=20, height=16, center=(0, 0))
-   padded = cross.inverted(frame)
+   padded = original.inverted(frame)
 
    # Use the exact bounds of the original device.
    (x0, y0), (x1, y1) = fp.get_bounding_box(device)
    bounds = fp.g.Shape([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
-   tight = cross.inverted(bounds)
+   tight = original.inverted(bounds)
 
-   result = fp.Device(name="inverted_cross", content=[
+   result = fp.Device(name="inverted_u", content=[
        device,
        fp.el.Group(padded).translated(26, 0),
        fp.el.Group(tight).translated(52, 0),
@@ -269,11 +272,11 @@ different results depending on how the boundary is chosen.
 .. figure:: ../image/bool_inversion.png
    :align: center
    :width: 640px
-   :alt: A cross inverted inside a padded frame and inside its exact bounding box.
+   :alt: A U-shaped polygon, its inverse with a margin and a square filling the opening.
 
-   From left to right, the original cross, its inverse with a 2 µm
-   margin and its inverse within the device bounds. The margin
-   connects the four corners. Without it, four separate rectangles remain.
+   With a 2 µm margin (middle), the opening connects to the area
+   around the U. With the exact bounding box (right), only the
+   8 µm square inside the U remains.
 
 Waveguide Trench Generation
 ---------------------------
