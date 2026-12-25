@@ -1,15 +1,33 @@
 Sketch View
 ===========
 
-**Cached Sketch View cut build and GDS export time by 76.3% on geometry
-engine 1 and 75.3% on engine 2** when rerouting a 240-site Mach-Zehnder
-modulator (MZM) test chip. On engine 1, median time fell from **8.600 s
-to 1.962 s**. These measurements exclude initial cache generation,
-Python startup and plotting.
+Use ``PCell.use_sketch_view()`` to replace fixed components with their
+footprints and port markers while you edit the routes between them.
 
-:ref:`MZM test chip code <sketch-mzm-code>` ·
-:ref:`Directional coupler code <sketch-pair-code>` ·
-:ref:`Timing details <sketch-timing>`
+:ref:`See the 240-site Mach-Zehnder modulator (MZM) test chip example <sketch-mzm-site>`
+
+When rerouting the optical leads at 40 sites, cached sketches reduced
+the time to build the layout and export GDS by **76.3% on engine 1**
+and **75.3% on engine 2**.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Geometry engine
+     - Full layout
+     - Cached sketch
+   * - 1
+     - 8.600 s
+     - 1.962 s
+   * - 2
+     - 8.133 s
+     - 2.224 s
+
+Each of the 240 MZMs has a distinct cell definition. With the cache
+populated, PhotoCAD reuses the sketches while rebuilding the external
+routes. The times and percentage reductions are medians over four
+paired runs, excluding cache generation, Python startup and plotting.
+The views below show the full layout and cached sketches on engine 1.
 
 .. raw:: html
 
@@ -19,17 +37,6 @@ Python startup and plotting.
    .sketch-pair img {width:100%;height:auto}
    .sketch-pair figcaption, .sketch-pair .caption {text-align:center}
    </style>
-
-.. _sketch-mzm-site:
-
-Routing an MZM Test Chip
-------------------------
-
-We rerouted the optical leads at 40 sites while keeping all 240 MZMs
-in place. Calling ``device.use_sketch_view([ProbeMZM])`` replaces the
-modulators, including their pads and nearly 30 million vias, with
-footprints and port markers. The external waveguides remain visible
-and editable. The two views below show the same routing on engine 1.
 
 .. container:: sketch-pair
 
@@ -47,209 +54,52 @@ and editable. The two views below show the same routing on engine 1.
 
       Cached sketches · 1.962 s
 
-.. container:: sketch-pair
+Parameters
+----------
 
-   .. figure:: ../image/chip_full_site.png
-      :width: 640px
-      :align: center
-      :alt: Complete R1C1 with both probe banks and the four fiber channels.
-
-      R1C1 in the full layout. The outer fiber channels connect to the MZM.
-
-   .. figure:: ../image/chip_sketch_site.png
-      :width: 640px
-      :align: center
-      :alt: R1C1 with the two optical routes and the local reference loop around the sketch.
-
-      R1C1 in sketch view. The external optical routes remain visible.
-
-.. _sketch-timing:
-
-Timing the Routing Change
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-.. list-table:: Geometry engine 1: median times for four paired routing heights
-   :header-rows: 1
-   :widths: 38 20 20 22
-
-   * - Measurement
-     - Full layout
-     - Cached sketch
-     - Reduction
-   * - Build (instantiate and construct)
-     - 4.596 s
-     - 0.733 s
-     - 82.4%
-   * - Export GDS
-     - 4.005 s
-     - 1.229 s
-     - 67.0%
-   * - Build and export
-     - 8.600 s
-     - 1.962 s
-     - 76.3%
-   * - Whole Python process
-     - 16.185 s
-     - 8.309 s
-     - 47.3%
-
-The build timer starts before creating the top cell and ends after
-``library += device``. It therefore includes ``TestChip()``,
-``use_sketch_view()`` and the lazy geometry build triggered by adding
-the PCell to the library. The export timer covers only
-``fp.export_gds()``. The process timer includes Python startup and
-imports. All exclude viewing the result. Each entry is a median over
-the four routing heights, with one fresh process per mode and height.
-The reduction column is the median of the four paired percentage reductions,
-``100 * (1 - sketch / full)``, calculated separately for each pair.
-
-If many sites share the same MZM cell, the full layout can reuse that
-cell and the time savings may be smaller.
-
-Comparing Geometry Engines
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-In the GPDK environment, ``gpdk/technology/geometry.py`` sets the
-geometry engine through ``GEOMETRY.ENGINE``. The following runs used
-the same GDS export settings. Each engine generated its own sketch
-cache. The timings exclude the 330 µm warm-up and cover four matched
-routing heights from 340 to 370 µm.
-
-.. list-table:: Median time in seconds for the 240 distinct MZM cells
-   :header-rows: 1
-   :widths: 14 24 18 22 22
-
-   * - Engine
-     - Layout
-     - Build
-     - Export GDS
-     - Build and export
-   * - 1
-     - Full
-     - 4.596
-     - 4.005
-     - 8.600
-   * - 1
-     - Cached sketch
-     - 0.733
-     - 1.229
-     - 1.962
-   * - 2
-     - Full
-     - 4.827
-     - 3.319
-     - 8.133
-   * - 2
-     - Cached sketch
-     - 0.846
-     - 1.379
-     - 2.224
-
-Test Chip Layout
-~~~~~~~~~~~~~~~~
-
-The 12 rows by 20 columns contain 240 MZM sites. The nominal phase
-shifter length sweeps from 1.0 to 2.0 mm in 0.2 mm steps over six
-rows, and that pattern repeats twice. Each nominal length therefore
-occurs in two rows of 20 sites. The column pitch is 3,000 µm and the
-row pitch is 1,200 µm. The GDS labels identify each site and its
-nominal length.
-
-Within each group of 40 sites, the phase-shifter length increases in
-0.01 µm steps from the nominal length to 0.39 µm above it. This gives
-each MZM its own cell definition. The bends and grating couplers in
-``FiberRoutes`` stay fixed within each group. For every 0.01 µm increase
-in length, each optical port moves outward by 0.005 µm, so
-``OpticalAccess`` shortens each straight lead by the same amount.
-
-Each MZM has two banks of five probe pads at 100 µm pitch and four
-grating couplers at 127 µm pitch. These values are fixture assumptions.
-Check the probe footprint and pin map, fiber-array angle and clearance,
-and available die area against the actual setup.
-
-Probe Pads and Vias
-~~~~~~~~~~~~~~~~~~~
-
-.. container:: sketch-pair
-
-   .. figure:: ../image/chip_pad_bank.png
-      :width: 640px
-      :align: center
-      :alt: The five right-hand probe pads and their metal tapers.
-
-      The right-hand probe bank of R1C1.
-
-   .. figure:: ../image/chip_pad_vias.png
-      :width: 640px
-      :align: center
-      :alt: The 90 by 68 VIA1 grid in the center pad.
-
-      VIA1 in the center pad. Each layer has 6,120 cuts.
-
-.. container:: sketch-pair
-
-   .. figure:: ../image/chip_via1_detail.png
-      :width: 640px
-      :align: center
-      :alt: VIA1 cuts in a magnified view.
-
-      VIA1 connects M1 to M2.
-
-   .. figure:: ../image/chip_via2_detail.png
-      :width: 640px
-      :align: center
-      :alt: VIA2 cuts in the same magnified area.
-
-      VIA2 connects M2 to top metal.
-
-The 240 MZMs have 2,400 pads in total. The pads contain 14,688,000
-placed via cuts on each of VIA1 and VIA2, or 29,376,000 across both
-layers. GDS array references store the repeated via geometry
-compactly. The benchmark replaces each complete MZM, including its
-optical and electrical geometry, with its own sketch. The probe
-continuity witness has ten additional pads outside that count.
-
-The example uses the GPDK and checks layout geometry. Foundry sign-off
-and fixture qualification require the production PDK, the actual probe
-card or probe heads, and electrical and optical models.
-
-Measurement Access
-~~~~~~~~~~~~~~~~~~
+Pass the targets as the first positional argument. To override the
+GPDK defaults, pass an ``fp.SketchConfig`` as the ``config`` keyword
+argument.
 
 .. list-table::
    :header-rows: 1
-   :widths: 30 70
+   :widths: 24 22 54
 
-   * - Measurement
-     - Layout and setup
-   * - Fiber alignment and optical loss
-     - Each site has four fiber ports: IN and OUT connect to the MZM,
-       while REF1 and REF2 form a separate local loopback for alignment.
-       Above the array, OPT SHORT and OPT LONG are independent two-port
-       references with identical couplers and bend counts. Their path
-       lengths differ by 760 µm, allowing a differential loss estimate
-       if the coupling conditions are comparable.
-   * - DC transfer and modulation efficiency
-     - Sweep the approved junction bias with a source-measure unit
-       while recording output power at a fixed wavelength. Use the
-       transfer curve for extinction ratio and bias point. Extract
-       Vπ or VπL from a suitable transfer-curve fit if the allowed
-       bias sweep does not cover a full fringe.
-   * - Electrical and electro-optic bandwidth
-     - Use the two pad banks for RF launch and termination. Use a
-       calibrated VNA with a calibrated optical receiver, or an LCA,
-       to measure electrical reflection and electro-optic S21 near
-       quadrature. Confirm the pin assignment, line impedance and
-       termination with the chosen fixture and process.
-   * - Probe continuity
-     - The five top-metal lines at MT THRU let you check pad contact
-       and end-to-end electrical continuity with the same pad pitch.
-       Use an appropriate calibration substrate or characterized
-       standards for RF calibration and de-embedding.
+   * - Parameter
+     - Type
+     - Description
+   * - ``targets``
+     - Iterable
+     - PCell classes, instance names, or a combination of both.
+   * - ``config``
+     - ``fp.SketchConfig`` or ``None``
+     - Uses ``TECH.SKETCH_VIEW.DEFAULT_CONFIG`` when omitted.
 
-See the `FormFactor wafer test overview <https://www.formfactor.com/applications/measureone/silicon-photonics-test/>`_,
-`Keysight's on-wafer measurement guide <https://www.keysight.com/fi/en/assets/7018-01890/application-notes/5989-9136.pdf>`_,
-and the `published silicon traveling-wave MZM measurement setup <https://orca.cardiff.ac.uk/id/eprint/116719/1/oe-25-12-13252.pdf#page=5>`_.
+The following settings belong to ``fp.SketchConfig``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 26 46
+
+   * - Parameter
+     - GPDK default
+     - Description
+   * - ``sketch_layer``
+     - ``TECH.LAYER.TEXT_NOTE``
+     - Layer for the simplified geometry.
+   * - ``marker_layer``
+     - ``TECH.LAYER.FLYLINE_MARK``
+     - Layer for the port arrows.
+   * - ``marker_width``
+     - ``5``
+     - Arrow width in µm.
+   * - ``marker_length``
+     - ``5``
+     - Arrow length in µm.
+   * - ``silhouette_mode``
+     - ``False``
+     - Use the bounding box by default. Set to ``True`` to follow the
+       component outline.
 
 Basic Usage
 -----------
@@ -259,12 +109,74 @@ their facing ports with two straight waveguides. Each ``fp.LinkBetween``
 joins one pair of ports. The four outer ports remain available for
 connections to the rest of the circuit.
 
-See the :ref:`complete directional coupler example <sketch-pair-code>`.
-
 Start with ``view = "full"``, then change ``view`` and run the script
 in a fresh Python process for each comparison. Select the view before
 accessing the ports or building the library so that a previously built
 cell is not reused.
+
+.. code-block:: python
+
+   from pathlib import Path
+
+   import fnpcell.all as fp
+   from gpdk import all as pdk
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   view = "full"  # full, both, one, or outline
+
+
+   class CouplerPair(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           coupler = pdk.DirectionalCouplerBend(
+               coupler_spacing=1.5,
+               coupler_length=31,
+               bend_radius=25,
+               waveguide_type=TECH.WG.MWG.C.WIRE,
+           )
+           left = coupler.rotated(degrees=-90)
+           right = left.translated(130, 0)
+           insts += left, "dc_0"
+           insts += right, "dc_1"
+
+           # Connect the upper and lower pairs of facing ports.
+           insts += fp.LinkBetween(start=left["op_0"], end=right["op_1"])
+           insts += fp.LinkBetween(start=left["op_3"], end=right["op_2"])
+
+           # Expose only the four outer ports.
+           ports += left["op_1"].with_name("in_top")
+           ports += left["op_2"].with_name("in_bottom")
+           ports += right["op_0"].with_name("out_top")
+           ports += right["op_3"].with_name("out_bottom")
+           return insts, elems, ports
+
+
+   device = CouplerPair()
+   if view == "both":
+       # Select every instance of this class.
+       device = device.use_sketch_view([pdk.DirectionalCouplerBend])
+   elif view == "one":
+       # Select only the instance on the right.
+       device = device.use_sketch_view(["dc_1"])
+   elif view == "outline":
+       config = fp.SketchConfig(
+           sketch_layer=TECH.LAYER.TEXT_NOTE,
+           marker_layer=TECH.LAYER.FLYLINE_MARK,
+           marker_width=5,
+           marker_length=5,
+           silhouette_mode=True,
+       )
+       device = device.use_sketch_view(["dc_1"], config=config)
+   elif view != "full":
+       raise ValueError("Choose full, both, one or outline")
+
+   output = Path(__file__).resolve().parent / "local"
+   output.mkdir(exist_ok=True)
+   library = fp.Library()
+   library += device
+   fp.export_gds(library, file=output / f"pair_{view}.gds")
+   fp.plot(library)
 
 .. figure:: ../image/sketch_full.png
    :width: 640px
@@ -319,75 +231,132 @@ instance. The outline makes the space between the bends visible.
    The outline follows the outer edges of ``dc_1``. The internal
    waveguide cores remain hidden.
 
-Parameters
-----------
+.. _sketch-mzm-site:
 
-Pass the targets as the first positional argument. To override the
-GPDK defaults, pass an ``fp.SketchConfig`` as the ``config`` keyword
-argument.
+Routing an MZM Test Chip
+------------------------
+
+The 12 rows by 20 columns contain 240 MZM sites. The nominal phase
+shifter length sweeps from 1.0 to 2.0 mm in 0.2 mm steps over six
+rows, and that pattern repeats twice. Each nominal length therefore
+occurs in two rows of 20 sites. The column pitch is 3,000 µm and the
+row pitch is 1,200 µm. The GDS labels identify each site and its
+nominal length.
+
+Within each group of 40 sites, the phase-shifter length increases in
+0.01 µm steps from the nominal length to 0.39 µm above it. This gives
+each MZM its own cell definition. The bends and grating couplers in
+``FiberRoutes`` stay fixed within each group. For every 0.01 µm increase
+in length, each optical port moves outward by 0.005 µm, so
+``OpticalAccess`` shortens each straight lead by the same amount.
+
+Each MZM has two banks of five probe pads at 100 µm pitch and four
+grating couplers at 127 µm pitch. These values are fixture assumptions.
+Check the probe footprint and pin map, fiber-array angle and clearance,
+and available die area against the actual setup.
+
+Measurement Access
+~~~~~~~~~~~~~~~~~~
 
 .. list-table::
    :header-rows: 1
-   :widths: 24 22 54
+   :widths: 30 70
 
-   * - Parameter
-     - Type
-     - Description
-   * - ``targets``
-     - Iterable
-     - PCell classes, instance names, or a combination of both.
-   * - ``config``
-     - ``fp.SketchConfig`` or ``None``
-     - Uses ``TECH.SKETCH_VIEW.DEFAULT_CONFIG`` when omitted.
+   * - Measurement
+     - Layout and setup
+   * - Fiber alignment and optical loss
+     - Each site has four fiber ports: IN and OUT connect to the MZM,
+       while REF1 and REF2 form a separate local loopback for alignment.
+       Above the array, OPT SHORT and OPT LONG are independent two-port
+       references with identical couplers and bend counts. Their path
+       lengths differ by 760 µm, allowing a differential loss estimate
+       if the coupling conditions are comparable.
+   * - DC transfer and modulation efficiency
+     - Sweep the approved junction bias with a source-measure unit
+       while recording output power at a fixed wavelength. Use the
+       transfer curve for extinction ratio and bias point. Extract
+       Vπ or VπL from a suitable transfer-curve fit if the allowed
+       bias sweep does not cover a full fringe.
+   * - Electrical and electro-optic bandwidth
+     - Use the two pad banks for RF launch and termination. Use a
+       calibrated VNA with a calibrated optical receiver, or an LCA,
+       to measure electrical reflection and electro-optic S21 near
+       quadrature. Confirm the pin assignment, line impedance and
+       termination with the chosen fixture and process.
+   * - Probe continuity
+     - The five top-metal lines at MT THRU let you check pad contact
+       and end-to-end electrical continuity with the same pad pitch.
+       Use an appropriate calibration substrate or characterized
+       standards for RF calibration and de-embedding.
 
-The following settings belong to ``fp.SketchConfig``.
+See the `FormFactor wafer test overview <https://www.formfactor.com/applications/measureone/silicon-photonics-test/>`_,
+`Keysight's on-wafer measurement guide <https://www.keysight.com/fi/en/assets/7018-01890/application-notes/5989-9136.pdf>`_,
+and the `published silicon traveling-wave MZM measurement setup <https://orca.cardiff.ac.uk/id/eprint/116719/1/oe-25-12-13252.pdf#page=5>`_.
 
-.. list-table::
-   :header-rows: 1
-   :widths: 28 26 46
+.. container:: sketch-pair
 
-   * - Parameter
-     - GPDK default
-     - Description
-   * - ``sketch_layer``
-     - ``TECH.LAYER.TEXT_NOTE``
-     - Layer for the simplified geometry.
-   * - ``marker_layer``
-     - ``TECH.LAYER.FLYLINE_MARK``
-     - Layer for the port arrows.
-   * - ``marker_width``
-     - ``5``
-     - Arrow width in µm.
-   * - ``marker_length``
-     - ``5``
-     - Arrow length in µm.
-   * - ``silhouette_mode``
-     - ``False``
-     - Use the bounding box by default. Set to ``True`` to follow the
-       component outline.
+   .. figure:: ../image/chip_full_site.png
+      :width: 640px
+      :align: center
+      :alt: Complete R1C1 with both probe banks and the four fiber channels.
 
-Clearing the Sketch Cache
--------------------------
+      R1C1 in the full layout. The outer fiber channels connect to the MZM.
 
-If you change the coupler implementation and a previous sketch still
-appears, call ``fp.clear_sketch_view(pdk.DirectionalCouplerBend)``
-before creating ``CouplerPair()`` in a fresh run. This clears cached
-sketches for the specified class.
+   .. figure:: ../image/chip_sketch_site.png
+      :width: 640px
+      :align: center
+      :alt: R1C1 with the two optical routes and the local reference loop around the sketch.
 
-For the MZM test chip, call ``fp.clear_sketch_view(ProbeMZM)`` before
-creating ``TestChip()`` in a fresh run. Its 240 distinct MZM
-definitions produce 240 GDS/JSON cache pairs per geometry engine. A
-first run that regenerates these caches does not represent a cache-hit
-timing. To return to the full layout, set ``use_sketch = False`` and
-export again.
+      R1C1 in sketch view. The external optical routes remain visible.
 
-Reference Code
---------------
+Probe Pads and Vias
+~~~~~~~~~~~~~~~~~~~
 
-.. _sketch-mzm-code:
+.. container:: sketch-pair
 
-MZM Test Chip
-~~~~~~~~~~~~~
+   .. figure:: ../image/chip_pad_bank.png
+      :width: 640px
+      :align: center
+      :alt: The five right-hand probe pads and their metal tapers.
+
+      The right-hand probe bank of R1C1.
+
+   .. figure:: ../image/chip_pad_vias.png
+      :width: 640px
+      :align: center
+      :alt: The 90 by 68 VIA1 grid in the center pad.
+
+      VIA1 in the center pad. Each layer has 6,120 cuts.
+
+.. container:: sketch-pair
+
+   .. figure:: ../image/chip_via1_detail.png
+      :width: 640px
+      :align: center
+      :alt: VIA1 cuts in a magnified view.
+
+      VIA1 connects M1 to M2.
+
+   .. figure:: ../image/chip_via2_detail.png
+      :width: 640px
+      :align: center
+      :alt: VIA2 cuts in the same magnified area.
+
+      VIA2 connects M2 to top metal.
+
+The 240 MZMs have 2,400 pads in total. The pads contain 14,688,000
+placed via cuts on each of VIA1 and VIA2, or 29,376,000 across both
+layers. GDS array references store the repeated via geometry
+compactly. The benchmark replaces each complete MZM, including its
+optical and electrical geometry, with its own sketch. The probe
+continuity witness has ten additional pads outside that count.
+
+The example uses the GPDK and checks layout geometry. Foundry sign-off
+and fixture qualification require the production PDK, the actual probe
+card or probe heads, and electrical and optical models.
+
+Building the Test Chip
+~~~~~~~~~~~~~~~~~~~~~~
 
 Set ``use_sketch = False`` for the full layout. In a fresh process,
 set ``use_sketch = True`` to generate the 240 sketches. Run it again
@@ -395,13 +364,9 @@ with the same setting to reuse the cache. Select only ``ProbeMZM`` at the chip l
 external routes remain visible. Use the full GDS for connection and
 fabrication checks.
 
-Change ``route_y`` from 340 to 370 µm in 10 µm steps. Only the 40
-sites with nominal length 1.0 mm, in the first and seventh rows,
-change. Their two outer optical leads move while the loopbacks, pad
-banks, other sites and reference structures stay fixed. Run both modes
-with a fresh Python process at each height. Alternate the execution
-order. Exclude the warm-up at 330 µm that generates the cached
-sketches.
+The full-chip views use PhotoCAD Layout View. The close-ups of R1C1,
+the probe pads and the vias use KLayout. Each view shows selected
+layers from the exported GDS.
 
 .. code-block:: python
 
@@ -569,74 +534,110 @@ sketches.
    print(f"Export GDS: {export_time:.3f} s")
    print(f"Build and export: {elapsed:.3f} s")
 
-.. _sketch-pair-code:
+.. _sketch-timing:
 
-Directional Coupler Pair
-~~~~~~~~~~~~~~~~~~~~~~~~
+Timing the Routing Change
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Set ``view`` to ``"full"``, ``"both"``, ``"one"`` or ``"outline"`` and run
-the script in a fresh Python process.
+Change ``route_y`` from 340 to 370 µm in 10 µm steps. Only the 40
+sites with nominal length 1.0 mm, in the first and seventh rows,
+change. Their two outer optical leads move while the loopbacks, pad
+banks, other sites and reference structures stay fixed. Run both modes
+with a fresh Python process at each height. Alternate the execution
+order. Exclude the warm-up at 330 µm that generates the cached
+sketches.
 
-.. code-block:: python
+.. list-table:: Geometry engine 1: median times for four paired routing heights
+   :header-rows: 1
+   :widths: 38 20 20 22
 
-   from pathlib import Path
+   * - Measurement
+     - Full layout
+     - Cached sketch
+     - Reduction
+   * - Build (instantiate and construct)
+     - 4.596 s
+     - 0.733 s
+     - 82.4%
+   * - Export GDS
+     - 4.005 s
+     - 1.229 s
+     - 67.0%
+   * - Build and export
+     - 8.600 s
+     - 1.962 s
+     - 76.3%
+   * - Whole Python process
+     - 16.185 s
+     - 8.309 s
+     - 47.3%
 
-   import fnpcell.all as fp
-   from gpdk import all as pdk
-   from gpdk.technology import get_technology
+The build timer starts before creating the top cell and ends after
+``library += device``. It therefore includes ``TestChip()``,
+``use_sketch_view()`` and the lazy geometry build triggered by adding
+the PCell to the library. The export timer covers only
+``fp.export_gds()``. The process timer includes Python startup and
+imports. All exclude viewing the result. Each entry is a median over
+the four routing heights, with one fresh process per mode and height.
+The reduction column is the median of the four paired percentage reductions,
+``100 * (1 - sketch / full)``, calculated separately for each pair.
 
-   TECH = get_technology()
-   view = "full"  # full, both, one, or outline
+If many sites share the same MZM cell, the full layout can reuse that
+cell and the time savings may be smaller.
 
+Comparing Geometry Engines
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   class CouplerPair(fp.PCell):
-       def build(self):
-           insts, elems, ports = super().build()
-           coupler = pdk.DirectionalCouplerBend(
-               coupler_spacing=1.5,
-               coupler_length=31,
-               bend_radius=25,
-               waveguide_type=TECH.WG.MWG.C.WIRE,
-           )
-           left = coupler.rotated(degrees=-90)
-           right = left.translated(130, 0)
-           insts += left, "dc_0"
-           insts += right, "dc_1"
+In the GPDK environment, ``gpdk/technology/geometry.py`` sets the
+geometry engine through ``GEOMETRY.ENGINE``. The following runs used
+the same GDS export settings. Each engine generated its own sketch
+cache. The timings exclude the 330 µm warm-up and cover four matched
+routing heights from 340 to 370 µm.
 
-           # Connect the upper and lower pairs of facing ports.
-           insts += fp.LinkBetween(start=left["op_0"], end=right["op_1"])
-           insts += fp.LinkBetween(start=left["op_3"], end=right["op_2"])
+.. list-table:: Median time in seconds for the 240 distinct MZM cells
+   :header-rows: 1
+   :widths: 14 24 18 22 22
 
-           # Expose only the four outer ports.
-           ports += left["op_1"].with_name("in_top")
-           ports += left["op_2"].with_name("in_bottom")
-           ports += right["op_0"].with_name("out_top")
-           ports += right["op_3"].with_name("out_bottom")
-           return insts, elems, ports
+   * - Engine
+     - Layout
+     - Build
+     - Export GDS
+     - Build and export
+   * - 1
+     - Full
+     - 4.596
+     - 4.005
+     - 8.600
+   * - 1
+     - Cached sketch
+     - 0.733
+     - 1.229
+     - 1.962
+   * - 2
+     - Full
+     - 4.827
+     - 3.319
+     - 8.133
+   * - 2
+     - Cached sketch
+     - 0.846
+     - 1.379
+     - 2.224
 
+Sketch View reduced build time by 82.4% on engine 1 and 84.7% on
+engine 2. GDS export time fell by 67.0% and 60.2%, respectively.
 
-   device = CouplerPair()
-   if view == "both":
-       # Select every instance of this class.
-       device = device.use_sketch_view([pdk.DirectionalCouplerBend])
-   elif view == "one":
-       # Select only the instance on the right.
-       device = device.use_sketch_view(["dc_1"])
-   elif view == "outline":
-       config = fp.SketchConfig(
-           sketch_layer=TECH.LAYER.TEXT_NOTE,
-           marker_layer=TECH.LAYER.FLYLINE_MARK,
-           marker_width=5,
-           marker_length=5,
-           silhouette_mode=True,
-       )
-       device = device.use_sketch_view(["dc_1"], config=config)
-   elif view != "full":
-       raise ValueError("Choose full, both, one or outline")
+Clearing the Sketch Cache
+-------------------------
 
-   output = Path(__file__).resolve().parent / "local"
-   output.mkdir(exist_ok=True)
-   library = fp.Library()
-   library += device
-   fp.export_gds(library, file=output / f"pair_{view}.gds")
-   fp.plot(library)
+If you change the coupler implementation and a previous sketch still
+appears, call ``fp.clear_sketch_view(pdk.DirectionalCouplerBend)``
+before creating ``CouplerPair()`` in a fresh run. This clears cached
+sketches for the specified class.
+
+For the MZM test chip, call ``fp.clear_sketch_view(ProbeMZM)`` before
+creating ``TestChip()`` in a fresh run. Its 240 distinct MZM
+definitions produce 240 GDS/JSON cache pairs per geometry engine. A
+first run that regenerates these caches does not represent a cache-hit
+timing. To return to the full layout, set ``use_sketch = False`` and
+export again.
