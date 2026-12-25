@@ -68,6 +68,7 @@ Common Methods
    :maxdepth: 1
 
    common_methods/boolean_operations
+   common_methods/buffer
 
 Advanced Features
 -----------------

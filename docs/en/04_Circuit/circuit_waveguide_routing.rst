@@ -154,7 +154,7 @@ Use ``fp.create_links`` to generate multiple waveguide connections from the conn
 
     # Interconnecting device ports by calling fp.create_links
     device = fp.create_links(
-        # Define the waveguide type and bend factory for automatic routing
+        # Define the waveguide type and bend factory for Auto Routing
         waveguide_linker=fp.partial(
             fp.WaveguideBetween,
             straight_type=TECH.WG.FWG.C.WIRE,
@@ -205,7 +205,7 @@ Use ``fp.Linked`` to create a device that contains multiple waveguide connection
         # Interconnecting device ports by calling fp.Linked
         to = fp.Waypoint
         device = fp.Linked(
-            # Define the waveguide type and bend factory for automatic routing
+            # Define the waveguide type and bend factory for Auto Routing
             waveguide_linker = fp.partial(
                 fp.WaveguideBetween,
                 straight_type=TECH.WG.FWG.C.EXPANDED,
