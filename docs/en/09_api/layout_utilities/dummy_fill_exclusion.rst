@@ -32,7 +32,7 @@ The function takes three keyword arguments and returns an
 Basic Usage
 -----------
 
-The example places a 15 × 8 array of 5 µm squares on an 8 µm pitch
+The example places a 15 × 8 array of 5 µm fill squares on an 8 µm pitch
 across an S-shaped waveguide. It uses the cladding on ``FWG_CLD`` as
 the obstacle, so the exclusion area extends beyond the waveguide core.
 
@@ -112,7 +112,7 @@ file on the next run. Both paths write ``local/fill_after.gds``.
 The first Layout View shows all 120 squares on ``FLYLINE_MARK``.
 Toggle ``FWG_CLD`` to see which areas the cladding covers.
 
-Excluding Dummy Patterns
+Excluding Fill Squares
 ------------------------
 
 Pass ``union=False`` to ``polygon_set()`` to keep the candidate polygons
@@ -155,7 +155,7 @@ A square can clear the waveguide cladding and still overlap a metal
 trace or block the area reserved for fiber alignment. In this GPDK
 transceiver, checking only ``FWG_CLD`` leaves 3,160 such squares in place.
 
-The example starts with 22,360 squares on a 20 µm pitch. Each call to
+The example starts with 22,360 fill squares on a 20 µm pitch. Each call to
 ``dummy_exclude()`` checks only the squares retained by the previous
 call. A square that overlaps two protected layers is counted once,
 on the first layer that removes it.
@@ -288,8 +288,8 @@ beside it. Below the ring, the diagonal MT trace and the vertical
 M1 trace leave two distinct gaps in the array.
 
 For an existing GDS, start at ``fp.import_from_gds()`` with your input
-file and select the obstacle layers required by your process. Reserve
+file and select the layers to protect. Reserve
 both working layers for fill. The example alternates between them in
 memory and adds the result to the layout only once. Five passes end on
 ``ERROR_MARK``, while an even number ends on ``FLYLINE_MARK``. Check the
-final layer assignment against your fill specification before export.
+output layer before export.

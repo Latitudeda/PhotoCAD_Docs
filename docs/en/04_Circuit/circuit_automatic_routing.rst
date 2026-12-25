@@ -2,20 +2,15 @@ Auto Routing
 ^^^^^^^^^^^^
 
 PhotoCAD Auto Routing connects waveguide ports while avoiding obstacles.
-When a detour makes one channel longer than another, Auto Routing can
-add length to the shorter channel and match the number of bends.
-You can also guide a route through waypoints or specify a target length.
-
-Each side of the layout has four grating couplers on a **127 µm pitch**.
-Facing ports are 600 µm apart. The two layouts below use the same
-eight couplers and three metal obstacles.
+It can also match waveguide lengths and bend counts across channels.
 
 Obstacle Avoidance
 ------------------
 
-The three rectangles block the upper three channels at different
-positions. The bottom channel has a clear path. These excerpts from
-the circuit's ``build()`` method route all four channels in one call.
+In the circuit's ``build()`` method, the first loop creates one ``Net``
+for each pair of facing grating coupler ports. The second loop adds
+three rectangles to ``elems`` to simulate obstacles in the upper three
+channels. The bottom channel has a clear path.
 
 .. code-block:: python
 
@@ -36,10 +31,10 @@ the circuit's ``build()`` method route all four channels in one call.
        )
    nets = routes
 
-Pass the metal rectangles to ``auto_links()`` through ``elems``.
-Here, ``obstacle_margin=3`` leaves at least 3 µm between the waveguide
-core and the obstacle. The check before ``insts += links`` detects
-any connection that the router could only represent as a flyline.
+Pass the four connections in ``nets`` and the obstacles in ``elems`` to
+``auto_links()``. ``RouteArea`` sets the routing boundary, and
+``obstacle_margin=3`` keeps the waveguide core at least 3 µm from
+each obstacle.
 
 .. code-block:: python
 
@@ -54,22 +49,26 @@ any connection that the router could only represent as a flyline.
    assert_no_flyline_fallbacks(links, nets)
    insts += links
 
+Before adding the waveguides to ``insts``, ``assert_no_flyline_fallbacks()``
+checks whether the router left any connection as a flyline.
+
 .. image:: image/auto_route_obstacle.png
-   :class: no-scaled-link preview-image
    :width: 680px
    :align: center
    :alt: Three waveguides avoid staggered obstacles while the bottom waveguide runs straight.
 
-From top to bottom, the waveguides measure 679.381, 659.381, 649.381
-and 600.000 µm. The longest route exceeds the shortest by **79.381 µm**.
+The upper three waveguides detour around the obstacles. The bottom
+waveguide runs straight, making it **79.381 µm** shorter than the
+longest waveguide.
 
 Length Matching
 ---------------
 
-Replace ``nets = routes`` with the group below and repeat the same
-``auto_links()`` call. ``EqualNets`` allows a length difference of up
-to 1 µm and requests the same number of bends at each turn angle.
-No target length or intermediate bend positions are needed.
+To match the waveguide lengths and bend counts, replace ``nets = routes``
+with the following ``EqualNets`` group and repeat the same ``auto_links()``
+call. ``match_tolerance=1`` allows the waveguide lengths to differ by
+up to 1 µm. ``require_same_bend_count=True`` requests the same number
+of bends at each bend angle across all four channels.
 
 .. code-block:: python
 
@@ -78,12 +77,11 @@ No target length or intermediate bend positions are needed.
    )]
 
 .. image:: image/auto_route_pair.png
-   :class: no-scaled-link preview-image
    :width: 680px
    :align: center
-   :alt: Four matched paths with a U-shaped detour in the bottom channel.
+   :alt: Four matched waveguides with a U-shaped detour in the bottom channel.
 
-Auto Routing lengthens the three shorter paths, adding a U-shaped
+Auto Routing lengthens the three shorter waveguides, adding a U-shaped
 detour to the bottom channel. All four waveguides now have a
 centerline length of **679.381 µm** and **four bends**.
 

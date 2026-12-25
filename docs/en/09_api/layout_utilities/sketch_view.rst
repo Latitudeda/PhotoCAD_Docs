@@ -59,7 +59,7 @@ The views below show the full layout and cached sketches on engine 1.
       .. image:: ../image/chip_sketch.png
          :width: 640px
          :align: center
-         :alt: The same chip with 240 MZM footprints and the original external optical routes.
+         :alt: The same chip with 240 MZM sketches and the original external optical routes.
 
       Cached sketches · 1.962 s
 
