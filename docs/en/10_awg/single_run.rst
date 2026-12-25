@@ -142,13 +142,13 @@ for every run. Keep the scripts from the next two pages beside
 Read the channel map
 --------------------
 
-.. figure:: image/awg_channels.png
+.. image:: image/awg_channels.png
    :width: 680px
    :align: center
    :alt: Sixteen rows of simulated power with the brightest region moving to higher wavelengths as the channel number increases.
 
-   Each row represents one output. Follow a row to find its peak, or
-   read down a column to compare all outputs at one wavelength.
+Each row represents one output. Follow a row to find its peak, or
+read down a column to compare all outputs at one wavelength.
 
 The raw workbook has 401 wavelength samples. Its first column gives
 wavelength in µm. Each output adds two columns, one in mW and one in dBm.

@@ -71,3 +71,21 @@ html_theme_options = {
 #     language = "en"
 # elif current_project == "dev":
 #     language = "es"
+
+# Keep scaled images on the current page even when JavaScript is unavailable.
+html_static_path = ["_static"]
+
+
+def mark_preview_images(app, doctree, docname):
+    from docutils import nodes
+
+    if docname.startswith(("09_api/", "10_awg/")):
+        for image in doctree.findall(nodes.image):
+            if not isinstance(image.parent, nodes.reference):
+                image["classes"].extend(["no-scaled-link", "preview-image"])
+
+
+def setup(app):
+    app.connect("doctree-resolved", mark_preview_images)
+    app.add_js_file("image-preview.js", defer="defer")
+    app.add_css_file("image-preview.css")

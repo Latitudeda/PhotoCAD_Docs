@@ -83,14 +83,14 @@ preserve individual polygons within each set.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. figure:: ../image/bool_polygon_set.png
+.. image:: ../image/bool_polygon_set.png
    :align: center
    :width: 640px
    :alt: Two original rows of rectangles followed by separate and merged M1 polygons.
 
-   The top two rows show the original M2 and M1 rectangles. The third
-   row keeps the three M1 polygons separate. The bottom row shows
-   their union as a single rectangle.
+The top two rows show the original M2 and M1 rectangles. The third
+row keeps the three M1 polygons separate. The bottom row shows
+their union as a single rectangle.
 
 The first line prints ``3 1``. Each M1 rectangle covers 60 µm².
 The two overlaps each cover 18 µm², so the union covers 144 µm².
@@ -162,15 +162,15 @@ return ``False``.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. figure:: ../image/bool_basic_boolean_operations.png
+.. image:: ../image/bool_basic_boolean_operations.png
    :align: center
    :width: 640px
    :alt: A rectangle and a circle followed by their union, intersection, difference and exclusive OR.
 
-   Read each row from left to right. The top row shows A, B and their
-   union. The bottom row shows the intersection, difference and
-   exclusive OR. Reversing the subtraction to ``B - A`` leaves the
-   right half of the circle.
+Read each row from left to right. The top row shows A, B and their
+union. The bottom row shows the intersection, difference and
+exclusive OR. Reversing the subtraction to ``B - A`` leaves the
+right half of the circle.
 
 Boolean Operations Across Layers
 --------------------------------
@@ -213,14 +213,14 @@ each subsequent operand removes material from it.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. figure:: ../image/bool_boolean_across_layers.png
+.. image:: ../image/bool_boolean_across_layers.png
    :align: center
    :width: 640px
    :alt: An M1 rectangle and M2 circle produce four results on MT.
 
-   The first two shapes are on ``M1_DRW`` and ``M2_DRW``. Toggle
-   ``MT_DRW`` to hide or show the four results. Their order matches
-   the single-layer example.
+The first two shapes are on ``M1_DRW`` and ``M2_DRW``. Toggle
+``MT_DRW`` to hide or show the four results. Their order matches
+the single-layer example.
 
 Inversion
 ---------
@@ -269,14 +269,14 @@ that the input polygons leave uncovered. The U-shaped polygon below has an
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. figure:: ../image/bool_inversion.png
+.. image:: ../image/bool_inversion.png
    :align: center
    :width: 640px
    :alt: A U-shaped polygon, its inverse with a margin and a square filling the opening.
 
-   With a 2 µm margin (middle), the opening connects to the area
-   around the U. With the exact bounding box (right), only the
-   8 µm square inside the U remains.
+With a 2 µm margin (middle), the opening connects to the area
+around the U. With the exact bounding box (right), only the
+8 µm square inside the U remains.
 
 Waveguide Trench Generation
 ---------------------------
@@ -319,18 +319,18 @@ the same operation to a waveguide with two 90° bends.
    fp.plot(device)
    fp.plot(library)
 
-.. figure:: ../image/bool_waveguide_original.png
+.. image:: ../image/bool_waveguide_original.png
    :align: center
    :width: 640px
    :alt: The original waveguide with core and cladding on two layers.
 
-   The first Layout View shows the original waveguide. Toggle
-   ``FWG_COR`` and ``FWG_CLD`` to inspect each input separately.
+The first Layout View shows the original waveguide. Toggle
+``FWG_COR`` and ``FWG_CLD`` to inspect each input separately.
 
-.. figure:: ../image/bool_waveguide_trench.png
+.. image:: ../image/bool_waveguide_trench.png
    :align: center
    :width: 640px
    :alt: Two trench strips on FWG_TRE following the bends.
 
-   The two strips follow the core through both bends. The exported
-   device contains only the trench polygons on ``FWG_TRE``.
+The two strips follow the core through both bends. The exported
+device contains only the trench polygons on ``FWG_TRE``.

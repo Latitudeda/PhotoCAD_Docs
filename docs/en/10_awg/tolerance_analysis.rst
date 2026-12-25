@@ -64,13 +64,13 @@ in modes 2 and 3.
 Compare the sampled peaks
 -------------------------
 
-.. figure:: image/tolerance_analysis.png
+.. image:: image/tolerance_analysis.png
    :width: 680px
    :align: center
    :alt: Three channel 8 spectra with two peaks near 1549.5 nm and one near 1550.4 nm.
 
-   Each marker identifies the highest sampled power in one trial.
-   The legend gives the corresponding wavelength.
+Each marker identifies the highest sampled power in one trial.
+The legend gives the corresponding wavelength.
 
 Each run creates a new folder under ``local``. Open the ``input1`` sheet
 of each trial workbook. Column A contains wavelengths in µm, followed

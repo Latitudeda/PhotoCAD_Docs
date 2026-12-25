@@ -32,13 +32,13 @@ from :doc:`gds_layout`. It inherits the 20 µm input taper and writes
 Read the input layout
 ---------------------
 
-.. figure:: image/mmi_configuration.png
+.. image:: image/mmi_configuration.png
    :width: 680px
    :align: center
    :alt: Input taper widening to 0.8 micrometers at the entrance to a 2.2 micrometer wide MMI.
 
-   Follow the central waveguide upwards from ``In_0``. The enlarged
-   view shows the width change at y = −10 µm.
+Follow the central waveguide upwards from ``In_0``. The enlarged
+view shows the width change at y = −10 µm.
 
 ``MMITaperWidthIN`` sets the width at the wide end of the taper.
 ``MMICouplerWidthIN`` sets the width of the MMI body. With

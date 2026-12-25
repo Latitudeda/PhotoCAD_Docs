@@ -92,13 +92,13 @@ reads the last completed run and saves ``awg_metrics.png`` in its folder.
    fig.savefig(output / "awg_metrics.png", dpi=160)
    plt.show()
 
-.. figure:: image/awg_metrics.png
+.. image:: image/awg_metrics.png
    :width: 680px
    :align: center
    :alt: Insertion loss is higher at the edges of the array. Spacing between adjacent channel peaks varies between 0.792 and 0.828 nm.
 
-   Each bar shows the insertion loss of one channel. Each green point
-   lies between the two channels used to calculate the spacing.
+Each bar shows the insertion loss of one channel. Each green point
+lies between the two channels used to calculate the spacing.
 
 .. code-block:: text
 

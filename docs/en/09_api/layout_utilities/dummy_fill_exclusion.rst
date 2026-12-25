@@ -104,13 +104,13 @@ file on the next run. Both paths write ``local/fill_after.gds``.
    fp.plot(device)
    fp.plot(library)
 
-.. figure:: ../image/dummy_before.png
+.. image:: ../image/dummy_before.png
    :align: center
    :width: 640px
    :alt: An S-shaped waveguide crossing an array of 120 fill squares on FLYLINE_MARK.
 
-   The first Layout View shows all 120 squares on ``FLYLINE_MARK``.
-   Toggle ``FWG_CLD`` to see which areas the cladding covers.
+The first Layout View shows all 120 squares on ``FLYLINE_MARK``.
+Toggle ``FWG_CLD`` to see which areas the cladding covers.
 
 Excluding Dummy Patterns
 ------------------------
@@ -120,14 +120,14 @@ separate. A square that shares only an edge or a point with an obstacle
 is retained. For additional clearance, include the required margin in
 the obstacle geometry before calling ``dummy_exclude()``.
 
-.. figure:: ../image/dummy_detail.png
+.. image:: ../image/dummy_detail.png
    :align: center
    :width: 640px
    :alt: The lower right corner of a fill square overlaps the cladding. The entire square disappears after exclusion.
 
-   This enlarged comparison uses the exported GDS polygons. The dashed
-   box marks the square centered at (28, 20) µm. Only its lower right
-   corner overlaps the cladding, yet the entire square disappears.
+This enlarged comparison uses the exported GDS polygons. The dashed
+box marks the square centered at (28, 20) µm. Only its lower right
+corner overlaps the cladding, yet the entire square disappears.
 
 Applying the Result
 -------------------
@@ -137,13 +137,13 @@ Applying the Result
 Reserve that layer for candidate fill and choose a different output
 layer. For an existing GDS, match these layer names to your layout.
 
-.. figure:: ../image/dummy_after.png
+.. image:: ../image/dummy_after.png
    :align: center
    :width: 640px
    :alt: The waveguide passes through a gap in the array of 99 retained squares on ERROR_MARK.
 
-   The second Layout View shows 99 squares on ``ERROR_MARK``. The script
-   prints ``120 99``. The waveguide core and cladding are unchanged.
+The second Layout View shows 99 squares on ``ERROR_MARK``. The script
+prints ``120 99``. The waveguide core and cladding are unchanged.
 
 The new library contains only the filtered device. Using a separate
 library keeps the original layout out of the final GDS file.
@@ -258,34 +258,34 @@ you can inspect individual squares.
 Inspecting the Metal Routing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. figure:: ../image/dummy_metal_before.png
+.. image:: ../image/dummy_metal_before.png
    :align: center
    :width: 640px
    :alt: Fill squares overlap four horizontal MT traces and a vertical M1 trace.
 
-   After the cladding pass, follow the column of squares centered at
-   x = 2,145 µm. It runs directly over the vertical M1 trace.
+After the cladding pass, follow the column of squares centered at
+x = 2,145 µm. It runs directly over the vertical M1 trace.
 
-.. figure:: ../image/dummy_metal_after.png
+.. image:: ../image/dummy_metal_after.png
    :align: center
    :width: 640px
    :alt: The same crossing with clear channels along both metal layers.
 
-   After all five passes, the column is gone. Four horizontal gaps
-   also follow the MT traces. Squares between the traces remain.
+After all five passes, the column is gone. Four horizontal gaps
+also follow the MT traces. Squares between the traces remain.
 
 Inspecting the Ring Modulator
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. figure:: ../image/dummy_ring.png
+.. image:: ../image/dummy_ring.png
    :align: center
    :width: 640px
    :alt: Three bond pads above a ring modulator with a bent waveguide on the left and metal traces below.
 
-   Follow the waveguide as it bends down between the left and center
-   pads. The fill stops along the bend and resumes in the open space
-   beside it. Below the ring, the diagonal MT trace and the vertical
-   M1 trace leave two distinct gaps in the array.
+Follow the waveguide as it bends down between the left and center
+pads. The fill stops along the bend and resumes in the open space
+beside it. Below the ring, the diagonal MT trace and the vertical
+M1 trace leave two distinct gaps in the array.
 
 For an existing GDS, start at ``fp.import_from_gds()`` with your input
 file and select the obstacle layers required by your process. Reserve

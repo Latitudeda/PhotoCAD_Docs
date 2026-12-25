@@ -64,14 +64,14 @@ for each layout.
        print(label, awg["Out_0"].position)
        fp.export_gds(awg, file=output / f"awg_{label}.gds")
 
-.. figure:: image/waveguide_placement.png
+.. image:: image/waveguide_placement.png
    :width: 680px
    :align: center
    :alt: Two output layouts overlaid, with all sixteen end ports shifting about 0.70 micrometers to the left.
 
-   Blue shows the zero-shift reference. Orange shows the result for
-   a shift of 0.5. The right panel subtracts the reference x coordinate
-   from the shifted coordinate at each port.
+Blue shows the zero-shift reference. Orange shows the result for
+a shift of 0.5. The right panel subtracts the reference x coordinate
+from the shifted coordinate at each port.
 
 The placement value applies at the star coupler. The waveguides fan out
 before they reach the ports. Here the x coordinate of ``Out_0`` changes

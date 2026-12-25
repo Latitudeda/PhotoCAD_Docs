@@ -49,14 +49,14 @@ Save ``pcell_integration.py`` beside ``gds_layout.py`` from
 Check the connection
 --------------------
 
-.. figure:: image/pcell_integration.png
+.. image:: image/pcell_integration.png
    :width: 680px
    :align: center
    :alt: A straight input extends from y = −52 to −172 micrometers. The enlarged joint shows two aligned cores of equal width.
 
-   The orange straight meets the blue AWG input at y = −52 µm.
-   Both cores are 0.45 µm wide. The colors distinguish the two cells
-   on the same core layer.
+The orange straight meets the blue AWG input at y = −52 µm.
+Both cores are 0.45 µm wide. The colors distinguish the two cells
+on the same core layer.
 
 The straight starts at the origin and points along the positive x-axis.
 Rotating it by ``pin.degrees`` (−90°) and moving it to ``pin.position``

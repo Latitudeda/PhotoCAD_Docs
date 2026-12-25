@@ -131,13 +131,13 @@ channel spacing.
 Check the spectrum
 ------------------
 
-.. figure:: image/awg_spectrum.png
+.. image:: image/awg_spectrum.png
    :alt: Sixteen transmission peaks between 1544 and 1556 nm with a nominal spacing of 0.8 nm.
    :align: center
    :width: 720px
 
-   Simulated output power for the 16 channels. The plot shows the
-   upper 35 dB of the response.
+Simulated output power for the 16 channels. The plot shows the
+upper 35 dB of the response.
 
 Look for 16 peaks. The two central peaks fall on either side of 1550 nm.
 In this run the first and last peaks are at 1544.024 and 1555.976 nm.

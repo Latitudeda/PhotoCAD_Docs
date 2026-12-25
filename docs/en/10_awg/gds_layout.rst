@@ -124,13 +124,13 @@ keeps the original settings available for the next call to ``make_awg()``.
 Locate the ports
 ----------------
 
-.. figure:: image/gds_layout.png
+.. image:: image/gds_layout.png
    :width: 680px
    :align: center
    :alt: U-shaped AWG with the input on the left and a detail of the sixteen output ports numbered from right to left.
 
-   The two star couplers connect through 45 array waveguides. Orange dots
-   mark the port positions in the exported layout.
+The two star couplers connect through 45 array waveguides. Orange dots
+mark the port positions in the exported layout.
 
 The script prints one input, ``In_0``, followed by ``Out_0`` through
 ``Out_15``. In this orientation, ``Out_0`` is the rightmost output.

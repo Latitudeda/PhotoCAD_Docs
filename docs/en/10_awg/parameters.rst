@@ -57,14 +57,14 @@ the corresponding values on the left.
 Wavelengths and sampling
 ------------------------
 
-.. figure:: image/awg_sampling.png
+.. image:: image/awg_sampling.png
    :width: 700px
    :align: center
    :alt: The 14.4 nm simulation span and two central peaks about 0.8 nm apart, with dots at each wavelength sample.
 
-   ``BandwidthOfSpetrum`` sets the full span around ``CenterWavelength``
-   (dashed line). The right panel enlarges the two central peaks.
-   Each dot is one sample, 0.036 nm from the next.
+``BandwidthOfSpetrum`` sets the full span around ``CenterWavelength``
+(dashed line). The right panel enlarges the two central peaks.
+Each dot is one sample, 0.036 nm from the next.
 
 To see more points on each peak, increase ``SampleNumberOfWavelength``
 while keeping the span fixed. To change the target distance between peaks,
@@ -115,15 +115,15 @@ Waveguides and star couplers
    The example uses the built-in material equations with
    ``InternalIndexUnlock=False`` and ``ExternalMaterialPackage=False``.
 
-.. figure:: image/awg_apertures.png
+.. image:: image/awg_apertures.png
    :width: 680px
    :align: center
    :alt: Centerlines of two array tapers are 2.5 µm apart. Each opening is 2.2 µm wide, leaving a 0.3 µm gap.
 
-   At the center of the array, ``CenterDistanceOfRightArrayWaveguide``
-   measures the pitch between dashed centerlines.
-   ``ApertureOfRightArrayWaveguide`` measures the width of one taper
-   where it meets the star coupler.
+At the center of the array, ``CenterDistanceOfRightArrayWaveguide``
+measures the pitch between dashed centerlines.
+``ApertureOfRightArrayWaveguide`` measures the width of one taper
+where it meets the star coupler.
 
 The gap at the openings is approximately 2.5 − 2.2 = 0.3 µm.
 Increasing the aperture width at a fixed pitch narrows this gap.
@@ -161,14 +161,14 @@ Increasing the aperture width at a fixed pitch narrows this gap.
 Array layout
 ------------
 
-.. figure:: image/awg_bend.png
+.. image:: image/awg_bend.png
    :width: 680px
    :align: center
    :alt: A 0.45 µm waveguide bends through 90 degrees and widens to 1 µm over a 10 µm taper.
 
-   Detail of the innermost arm. The dashed lines meet at the center
-   of the bend. ``RadiusOfBentWaveguide`` measures the distance from
-   that point to the waveguide centerline.
+Detail of the innermost arm. The dashed lines meet at the center
+of the bend. ``RadiusOfBentWaveguide`` measures the distance from
+that point to the waveguide centerline.
 
 Follow the bend into the straight section. The width changes from
 ``WaveguideWidth`` (0.45 µm) to ``ArrayWaveguideWidth`` (1 µm) over

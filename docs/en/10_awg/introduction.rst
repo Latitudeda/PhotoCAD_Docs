@@ -9,14 +9,14 @@ with a target spacing of 0.8 nm between adjacent output channels.
 How the AWG separates wavelengths
 ---------------------------------
 
-.. figure:: image/awg_layout.png
+.. image:: image/awg_layout.png
    :alt: Light enters the upper star coupler, travels through 45 U-shaped waveguides and reaches the lower star coupler with 16 outputs.
    :align: center
    :width: 720px
 
-   Core geometry from the :doc:`Quick Start <quick_start>` GDS file,
-   rotated for display. The colors identify parts of the device on the
-   same layout layer.
+Core geometry from the Quick Start GDS file,
+rotated for display. The colors identify parts of the device on the
+same layout layer.
 
 Light spreads across the input star coupler and enters the array. Each
 successive arm is slightly longer than its neighbor. This length difference

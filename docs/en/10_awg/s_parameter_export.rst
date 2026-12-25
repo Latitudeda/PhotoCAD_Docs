@@ -89,13 +89,13 @@ run it. The script uses the port names to find the block and saves
    fig.savefig(output / "awg_sparameter.png", dpi=160)
    plt.show()
 
-.. figure:: image/awg_sparameter.png
+.. image:: image/awg_sparameter.png
    :width: 680px
    :align: center
    :alt: Magnitude and phase for In_0 to Out_7 plotted against wavelength. The peak magnitude occurs at 1549.604 nm.
 
-   The dashed line marks the wavelength of maximum transmission.
-   The lower panel shows the phase values as stored in the file.
+The dashed line marks the wavelength of maximum transmission.
+The lower panel shows the phase values as stored in the file.
 
 .. code-block:: text
 

@@ -38,24 +38,28 @@ The views below show the full layout and cached sketches on engine 1.
 
    <style>
    .sketch-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:16px;margin:0 0 20px}
-   .rst-content .sketch-pair figure, .rst-content .sketch-pair .figure {margin:0;min-width:0}
+   .rst-content .sketch-pair .sketch-view-item {margin:0;min-width:0}
    .sketch-pair img {width:100%;height:auto}
-   .sketch-pair figcaption, .sketch-pair .caption {text-align:center}
+   .sketch-view-item p {text-align:center}
    </style>
 
 .. container:: sketch-pair
 
-   .. figure:: ../image/chip_full.png
-      :width: 640px
-      :align: center
-      :alt: Full layout with 240 MZM sites and optical and electrical reference structures.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/chip_full.png
+         :width: 640px
+         :align: center
+         :alt: Full layout with 240 MZM sites and optical and electrical reference structures.
 
       Full layout · 8.600 s
 
-   .. figure:: ../image/chip_sketch.png
-      :width: 640px
-      :align: center
-      :alt: The same chip with 240 MZM footprints and the original external optical routes.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/chip_sketch.png
+         :width: 640px
+         :align: center
+         :alt: The same chip with 240 MZM footprints and the original external optical routes.
 
       Cached sketches · 1.962 s
 
@@ -109,15 +113,24 @@ The following settings belong to ``fp.SketchConfig``.
 Basic Usage
 -----------
 
-The example places two directional couplers 130 µm apart and connects
-their facing ports with two straight waveguides. Each ``fp.LinkBetween``
-joins one pair of ports. The four outer ports remain available for
-connections to the rest of the circuit.
+Pass PCell classes and instance names together in the same list.
+A class selects all its instances, and a name selects an individual
+instance. For example, if a circuit contains directional couplers
+and two grating couplers named ``gc_0`` and ``gc_1``, this call
+simplifies every ``DirectionalCouplerBend`` and only ``gc_0``.
+The grating coupler ``gc_1`` retains its full geometry.
 
-Start with ``view = "full"``, then change ``view`` and run the script
-in a fresh Python process for each comparison. Select the view before
-accessing the ports or building the library so that a previously built
-cell is not reused.
+.. code-block:: python
+
+   device = device.use_sketch_view([pdk.DirectionalCouplerBend, "gc_0"])
+
+The example below connects two directional couplers with two straight
+waveguides. The ``view`` variable and ``if`` branches are only for
+comparing the four views. In your own circuit, call ``use_sketch_view()``
+directly before accessing the ports or building the library.
+
+Start with ``view = "full"`` and run the script in a fresh Python
+process for each setting.
 
 .. code-block:: python
 
@@ -189,33 +202,41 @@ mark the ports on each sketch.
 
 .. container:: sketch-pair
 
-   .. figure:: ../image/sketch_full.png
-      :width: 640px
-      :align: center
-      :alt: Two directional couplers joined by upper and lower straight waveguides.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/sketch_full.png
+         :width: 640px
+         :align: center
+         :alt: Two directional couplers joined by upper and lower straight waveguides.
 
       ``view = "full"``. Both couplers retain their original geometry.
 
-   .. figure:: ../image/sketch_both.png
-      :width: 640px
-      :align: center
-      :alt: Two bounding boxes connected by the original pair of straight waveguides.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/sketch_both.png
+         :width: 640px
+         :align: center
+         :alt: Two bounding boxes connected by the original pair of straight waveguides.
 
       ``view = "both"``. Selecting ``pdk.DirectionalCouplerBend`` by class simplifies both couplers.
 
 .. container:: sketch-pair
 
-   .. figure:: ../image/sketch_one.png
-      :width: 640px
-      :align: center
-      :alt: The left coupler retains its waveguides and the right coupler becomes a bounding box.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/sketch_one.png
+         :width: 640px
+         :align: center
+         :alt: The left coupler retains its waveguides and the right coupler becomes a bounding box.
 
       ``view = "one"``. Selecting ``"dc_1"`` by name simplifies only the right coupler.
 
-   .. figure:: ../image/sketch_outline.png
-      :width: 640px
-      :align: center
-      :alt: The right sketch follows the bends of the coupler and retains its four port arrows.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/sketch_outline.png
+         :width: 640px
+         :align: center
+         :alt: The right sketch follows the bends of the coupler and retains its four port arrows.
 
       ``view = "outline"``. With ``silhouette_mode=True``, the sketch follows the bends of ``dc_1`` instead of its bounding box.
 
@@ -247,17 +268,21 @@ the marked ports when the MZM is shown as a sketch.
 
 .. container:: sketch-pair
 
-   .. figure:: ../image/chip_full_site.png
-      :width: 640px
-      :align: center
-      :alt: Complete R1C1 with both probe banks and the four fiber channels.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/chip_full_site.png
+         :width: 640px
+         :align: center
+         :alt: Complete R1C1 with both probe banks and the four fiber channels.
 
       R1C1 in the full layout. The outer fiber channels connect to the MZM.
 
-   .. figure:: ../image/chip_sketch_site.png
-      :width: 640px
-      :align: center
-      :alt: R1C1 with the two optical routes and the local reference loop around the sketch.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/chip_sketch_site.png
+         :width: 640px
+         :align: center
+         :alt: R1C1 with the two optical routes and the local reference loop around the sketch.
 
       R1C1 in sketch view. The external optical routes remain visible.
 
@@ -272,33 +297,41 @@ identical cells, the time savings may be smaller.
 
 .. container:: sketch-pair
 
-   .. figure:: ../image/chip_pad_bank.png
-      :width: 640px
-      :align: center
-      :alt: The five right-hand probe pads and their metal tapers.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/chip_pad_bank.png
+         :width: 640px
+         :align: center
+         :alt: The five right-hand probe pads and their metal tapers.
 
       The right-hand probe bank of R1C1.
 
-   .. figure:: ../image/chip_pad_vias.png
-      :width: 640px
-      :align: center
-      :alt: The 90 by 68 VIA1 grid in the center pad.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/chip_pad_vias.png
+         :width: 640px
+         :align: center
+         :alt: The 90 by 68 VIA1 grid in the center pad.
 
       VIA1 in the center pad. Each layer has 6,120 cuts.
 
 .. container:: sketch-pair
 
-   .. figure:: ../image/chip_via1_detail.png
-      :width: 640px
-      :align: center
-      :alt: VIA1 cuts in a magnified view.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/chip_via1_detail.png
+         :width: 640px
+         :align: center
+         :alt: VIA1 cuts in a magnified view.
 
       VIA1 connects M1 to M2.
 
-   .. figure:: ../image/chip_via2_detail.png
-      :width: 640px
-      :align: center
-      :alt: VIA2 cuts in the same magnified area.
+   .. container:: sketch-view-item
+
+      .. image:: ../image/chip_via2_detail.png
+         :width: 640px
+         :align: center
+         :alt: VIA2 cuts in the same magnified area.
 
       VIA2 connects M2 to top metal.
 
