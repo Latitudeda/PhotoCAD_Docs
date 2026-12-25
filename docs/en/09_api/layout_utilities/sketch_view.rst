@@ -1,8 +1,15 @@
 Sketch View
 ===========
 
-Use ``PCell.use_sketch_view()`` to replace fixed components with their
-footprints and port markers while you edit the routes between them.
+During circuit design, you may adjust just one waveguide bend and
+export GDS again to check the route. On a large chip, rebuilding and
+exporting unchanged components with dense via arrays can take longer
+than generating the route you changed.
+
+Use ``PCell.use_sketch_view()`` to replace these components with cached
+outlines and port markers. The connecting waveguides remain visible
+in the GDS, so you can check each routing change without waiting for
+the full component geometry to be generated and exported again.
 
 :ref:`See the 240-site Mach-Zehnder modulator (MZM) test chip example <sketch-mzm-site>`
 
@@ -23,9 +30,8 @@ and **75.3% on engine 2**.
      - 8.133 s
      - 2.224 s
 
-Each of the 240 MZMs has a distinct cell definition. With the cache
-populated, PhotoCAD reuses the sketches while rebuilding the external
-routes. The times and percentage reductions are medians over four
+Each of the 240 MZMs has a distinct cell definition. The times
+and percentage reductions are medians over four
 paired runs, excluding cache generation, Python startup and plotting.
 The views below show the full layout and cached sketches on engine 1.
 
