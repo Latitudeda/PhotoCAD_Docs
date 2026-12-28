@@ -1,9 +1,9 @@
 Layer Operations
 ================
 
-When shapes overlap, it can be difficult to see which outline belongs
-to each layer. Use ``layer_set`` to see which layers a device contains
-and ``layers_excluded()`` to inspect them separately.
+Use ``with_layer()`` to assign a shape to another layer without changing
+its outline or position. Use ``layers_excluded()`` to create a device
+reference that omits selected layers and leaves the original device intact.
 
 Basic Usage
 -----------
@@ -12,9 +12,8 @@ Start with a 12 µm square pad on M1. The call to ``buffered(-2)``
 moves each edge inward by 2 µm. The result is still on M1, so
 ``with_layer(L.M2_DRW)`` places the smaller square on M2.
 
-The example prints the layers in the pad with ``fp.sorted_layers()``.
-Each call to ``layers_excluded()`` starts from the original pad.
-To see M1 alone, pass M2 in ``layers``, and vice versa.
+Pass the layers to omit in ``layers``. In this two-layer pad, excluding
+M2 leaves only M1. To see M2 alone, exclude M1 from the original pad.
 
 .. code-block:: python
 
@@ -29,8 +28,7 @@ To see M1 alone, pass M2 in ``layers``, and vice versa.
    inset = base.buffered(-2).with_layer(L.M2_DRW)
    pad = fp.Device(name="pad", content=[base, inset])
 
-   # Inspect the layers and isolate each one.
-   print(fp.sorted_layers(pad.layer_set))
+   # Exclude one layer at a time from the original pad.
    m1_only = pad.layers_excluded(layers=[L.M2_DRW])
    m2_only = pad.layers_excluded(layers=[L.M1_DRW])
 

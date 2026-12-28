@@ -70,6 +70,7 @@ Common Methods
    common_methods/boolean_operations
    common_methods/buffer
    common_methods/layer_operations
+   common_methods/bounding_box
 
 Advanced Features
 -----------------
