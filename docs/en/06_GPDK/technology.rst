@@ -878,7 +878,7 @@ In addition to multi‑layer vias, ``taper()`` handles automatic transitions bet
             taper = fp.Device(content=[], ports=self.initial_type.ports(subcurve, final_type=self.final_type))
             return taper, (0, 0)  # just fake it
 
-Finally, ``AUTO_VIAS.STANDARD`` registers these functionalities into various metal connection rules:
+Finally, ``AUTO_VIAS.STANDARD`` registers these functionalities into various metal design rules:
 
 +------------+----------------+--------------------------------------------------------------------------+
 | Connection | Function       | Description                                                              |
@@ -894,6 +894,8 @@ Finally, ``AUTO_VIAS.STANDARD`` registers these functionalities into various met
 +------------+----------------+--------------------------------------------------------------------------+
 | M1 → M1    | ``taper``      | Automatically adjusts the metal width.                                   |
 +------------+----------------+--------------------------------------------------------------------------+
+
+.. image:: image/gpdk_tech_vias.png
 
 vias
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -936,3 +938,14 @@ vias
         class VIA1(fpt.ABSTRACT_VIAS):
             ...
 
+The meaning of the parameters (numbered as in the picture):
+
+* ① ``VIA_SHAPE`` (Via W/H): the size of the via, given as width (W) and height (H).
+* ② ``SPACING`` (Spacing X): the center-to-center spacing between adjacent vias along the X direction.
+* ③ ``SPACING`` (Spacing Y): the center-to-center spacing between adjacent vias along the Y direction. ``SPACING = (0.6, 0.6)`` places adjacent vias 0.6 μm apart horizontally and 0.6 μm apart vertically.
+* ④ ``BOTTOM_ENCLOSED`` (Enclosed to Bottom): how far the metal on the bottom layer extends beyond the via.
+* ⑤ ``TOP_ENCLOSED`` (Enclosed to Top): how far the metal on the top layer extends beyond the via.
+* ``OVERLAP_COLS``: the minimum number of via columns along the routing direction in each via group placed at a layer transition.
+* ``MIN_ROWS`` / ``MIN_COLS``: the minimum number of rows / columns of the via array.
+
+.. image:: image/gpdk_tech_VIA.png
