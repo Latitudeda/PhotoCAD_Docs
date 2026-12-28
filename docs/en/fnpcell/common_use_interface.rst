@@ -163,7 +163,7 @@ The routing api mainly contains::
     fp.create_links
     fp.Connect
 
-For specific usage, please refer to :doc:`../Circuit_design/waveguide_routing`.
+For specific usage, please refer to :doc:`../04_Circuit/circuit_waveguide_routing`.
 
 Transform
 ^^^^^^^^^^^^^^
