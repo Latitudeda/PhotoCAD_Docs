@@ -6,8 +6,8 @@ project = "PhotoCAD"
 copyright = "2024, Latitudeda.com"
 author = "latitudeda.com"
 
-release = "1.7"
-version = "1.7.0"
+release = "2.0"
+version = "2.0.0"
 
 
 # -- General configuration

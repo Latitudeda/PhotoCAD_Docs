@@ -5,12 +5,9 @@ PhotoCAD User Manual
 .. toctree::
    :hidden:
 
-   Introduction/index
-   Installation/index
+   01_Installation/index
+   02_QuickStart/index
    QuickStart/quickstart
-   gpdk_manual/index
-   fnpcell_manual/index
-
 
 
 
@@ -18,13 +15,17 @@ PhotoCAD User Manual
    :caption: Guides
    :hidden:
 
-   Overview <guides/index>
+   03_components/index
+   04_Circuit/index
+   06_GPDK/index
+   04_autorouting/index
 
 .. toctree::
    :caption: Examples
    :hidden:
 
-   Overview <examples/index>
+   04_examples/index
+   07_Psim/index
 
 .. toctree::
    :caption: Support and Changelog
@@ -45,6 +46,7 @@ PhotoCAD User Manual
    03_components/index
    04_Circuit/index
    06_GPDK/index
+   07_Psim/index
    09_api/index
    10_awg/index
 

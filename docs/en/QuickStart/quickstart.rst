@@ -1,62 +1,66 @@
 PhotoCAD Hands-on
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 .. note::
    **Important note: The script layout of the user manual cannot be identical to the format of the Python script, the code paragraphs in the manual are for illustrative purposes only. Please refer to the Python source code in the package for the actual code format.**
 
-This section is for users who have installed PyCharm (Python 3.8) and are familiar with how to use PyCharm. For detailed documentation on **PhotoCAD**, please start from the Tutorial section.
+This section is for users who have installed **PhotoCAD** with Python 3.10. The screenshots below use PyCharm. For detailed documentation on **PhotoCAD**, please start from the Tutorial section.
 
-1. After obtaining the **PhotoCAD** installation package, unzip it and find the "Installation Instructions.pdf" file; follow the detailed instructions in "Installation Instructions.pdf".
+1. After obtaining the **PhotoCAD** installation package, unzip it and follow the instructions in ``Installation Instructions.pdf``.
 
-2. Once you have successfully installed **PhotoCAD** according to the installation instructions, you can continue with the following actions to quickly experience **PhotoCAD**. 
+2. Once you have successfully installed **PhotoCAD**, open your project in PyCharm or VS Code and select the Python 3.10 interpreter in the project's virtual environment.
 
-3. First look of the component unit script:
+3. First look at the component script:
 
-   In the current project of PyCharm, find ``External Libraries`` > ``site-packages`` > ``gpdk`` > ``components`` > ``bend`` > ``bend_bezier.py`` file and double-click it, it will open the python source code of Bessel type bend (as shown below):
-   
-   .. image:: ../images/quickstart1.png
-   
-   
+   On Windows, open the project's virtual environment folder (for example, ``.venv_demo`` for a project named ``demo``). Go to ``Lib`` > ``site-packages`` > ``gpdk`` > ``components`` > ``bend`` and open ``bend_bezier.py`` to view the Python source code for a Bézier bend.
+
+   .. image:: image/quickstart1.png
+
 4. Run the script and view the layout:
 
-   After running ``bend_bezier.py``, a local folder will be generated under ``gpdk`` > ``components`` > ``bend``, and the ``bend_bezier.gds`` file will be generated in the local folder (currently there is already a local folder under the bend folder, no new local folder will be created after running the script, and the generated file will replace the file of the same name in the local folder by default). Note that there are two common ways to run this script file.
-  
-   4.1. Click the right button in the code editing area, and then click ``Run bend_bezier`` as indicated by the red arrow in the figure.
-   
-   .. image:: ../images/quickstart2.png
-   
-   4.2 Make sure that the first red arrow shows ``Current File`` or ``bend_bezier`` before clicking the button pointed to by the second arrow.
-   
-   .. image:: ../images/quickstart3.png
-   
-   4.3 After running and succeeding, you can see the message shown below.
-   
-   .. image:: ../images/quickstart4.png
-   
-   4.4 Use a layout tool such as KLayout to open the GDS file to view the device. In the Cell list, you can see two layout cells: ``BendBezier`` and ``BendBezier_q``. The current display is ``BendBezier_q``.
-   
-   .. image:: ../images/quickstart5.png
+   Running ``bend_bezier.py`` generates ``bend_bezier.gds`` in the ``local`` folder under ``gpdk`` > ``components`` > ``bend``. If the folder already exists, the script reuses it and overwrites any GDS file of the same name. Steps 4.1 and 4.2 show two ways to run the script in PyCharm.
 
-5. Use ``class`` to create the corresponding device (instance).
+   4.1. Right-click in the code editor and select ``Run 'bend_bezier'``, as indicated by the red arrow below.
 
-   Viewing the ``bend_bezier.py`` source code in PyCharm, the source code creates two instances of ``class BendBezier()`` by ``library +=``::
-   
+   .. image:: image/quickstart2.png
+
+   Alternatively, make sure the first red arrow points to ``Current File`` or ``bend_bezier``, then click the Run button indicated by the second arrow.
+
+   .. image:: image/quickstart3.png
+
+   4.2. After the script runs successfully, the console displays the message shown below.
+
+   .. image:: image/quickstart4.png
+
+   4.3. Open the GDS file in a layout viewer such as Openlayout. By default, the script creates a single ``BendBezier`` instance with the default parameters.
+
+   .. image:: image/quickstart5.png
+
+5. Use the ``BendBezier`` class to create device instances.
+
+   In ``bend_bezier.py``, ``library +=`` adds an instance to the layout library. The first line creates the default bend. The two additional examples, ``q`` and ``c``, are commented out by default.
+
+   .. code-block:: python
+
       library += BendBezier()
-      library += BendBezier(name="q", start=(0, 0), controls=[(30, 30)], end=(60, 0), waveguide_type=TECH.WG.FWG.C.WIRE), transform=fp.translate(0,40))
-      
-   Where the first device is generated using the default parameters; the second device is generated using the following parameters::
-   
-      name="q"                       Define the device specific name q;
-      start=(0, 0)                   Define the starting point of the Bezier curve as (0,0);
-      controls=[(30, 30)]            Define the Bezier curve passing through a control point (30,30);
-      end=(60, 0)                    Define the end point of the Bezier curve as (60,0);
-      waveguide_type=WG.FWG.C.WIRE   Defines the type of waveguide used for the curve;
-      transform=fp.translate(0, 40)) Defines the position of the layout cell with respect to the origin;
-      
-   For a detailed description of the parameters of this device, please refer to the description in the python script shown in the figure:
-   
-   .. image:: ../images/quickstart6.png
-   
-6. Try to modify the number of instances and parameters generated in the bend_bezier.py source code, and observe the changes in the shape of its layout.
+      # library += BendBezier(name="q", start=(0, 0), controls=[(31, 30)], end=(60, 0), waveguide_type=TECH.WG.FWG.C.WIRE)
+      # library += BendBezier(name="c", start=(0, 0), controls=[(0, 30), (60, 30)], end=(60, 0), waveguide_type=TECH.WG.FWG.C.WIRE, transform=fp.translate(0, 40))
+
+   The following parameters define the quadratic Bézier bend named ``q``::
+
+      name="q"                             Name of the bend
+      start=(0, 0)                         Starting point of the curve
+      controls=[(31, 30)]                  Control point that determines the shape of the curve
+      end=(60, 0)                          End point of the curve
+      waveguide_type=TECH.WG.FWG.C.WIRE    Waveguide type used for the bend
+
+   The cubic Bézier bend named ``c`` uses two control points, ``(0, 30)`` and ``(60, 30)``. The parameter ``transform=fp.translate(0, 40)`` shifts this bend up by 40 µm.
+
+   For a detailed description of the parameters, refer to the Python script shown below.
+
+   .. image:: image/quickstart6.png
+
+6. Try uncommenting the lines for ``q`` and ``c`` in ``bend_bezier.py`` and changing the control points. Run the script again and reload the GDS file to observe the changes in the layout.
 
 
 
