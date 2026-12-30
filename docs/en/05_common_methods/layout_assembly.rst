@@ -1,5 +1,5 @@
-Layout Assembly
-===============
+Element and Cell Operations
+===========================
 
 A metal mark may consist of several rectangles. A splitter may contain
 three MMIs and the waveguides between them. In both cases you can move
