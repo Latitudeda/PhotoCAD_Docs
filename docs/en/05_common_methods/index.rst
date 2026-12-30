@@ -7,6 +7,7 @@ ports, measure layout bounds, and import or export GDS files.
 .. toctree::
    :maxdepth: 1
 
+   layout_assembly
    boolean_operations
    buffer
    fillet_and_stub

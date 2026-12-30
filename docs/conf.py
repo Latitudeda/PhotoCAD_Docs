@@ -3,7 +3,7 @@
 # -- Project information
 
 project = "PhotoCAD"
-copyright = "2024, Latitudeda.com"
+copyright = "2027, Latitudeda.com"
 author = "latitudeda.com"
 
 release = "2.0"
@@ -28,7 +28,7 @@ multiproject_projects = {
         "use_config_file": False,
         "config": {
             "project": "PhotoCAD",
-            "copyright": "2024, Latitudeds.com",
+            "copyright": "2027, Latitudeds.com",
             "author": "latitudeds.com",
         },
     },
@@ -36,7 +36,7 @@ multiproject_projects = {
         "use_config_file": False,
         "config": {
             "project": "PhotoCAD",
-            "copyright": "2024, Latitudeda.com",
+            "copyright": "2027, Latitudeda.com",
             "author": "latitudeda.com",
         },
     },
