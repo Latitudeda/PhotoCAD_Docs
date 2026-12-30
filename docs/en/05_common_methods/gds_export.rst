@@ -82,7 +82,7 @@ the input and two output markers of the MMI.
    print(file)
    fp.plot(fp.import_from_gds(file=file))
 
-.. image:: ../image/gds_export_basic.png
+.. image:: image/gds_export_basic.png
    :width: 680px
    :align: center
    :alt: An MMI with one input and two output port names.
@@ -134,7 +134,7 @@ the source layer, so the new M2 rectangle remains in the file.
    ])
    fp.plot(comparison)
 
-.. image:: ../image/gds_export_layers.png
+.. image:: image/gds_export_layers.png
    :width: 680px
    :align: center
    :alt: M1 and M2 rectangles on the left and the larger rectangle on M2 on the right.
@@ -189,7 +189,7 @@ The export setting does not promote child ports to the parent.
 
    fp.plot(fp.Device(name="comparison", content=views))
 
-.. image:: ../image/gds_export_depth.png
+.. image:: image/gds_export_depth.png
    :width: 680px
    :align: center
    :alt: Three exports of the same splitter with all markers, top-level markers and no markers.

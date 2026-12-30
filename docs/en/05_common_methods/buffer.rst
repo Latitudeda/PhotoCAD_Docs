@@ -64,7 +64,7 @@ to the ``local`` folder and opens the PhotoCAD Layout View.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/buffer_basic.png
+.. image:: image/buffer_basic.png
    :width: 680px
    :align: center
    :alt: Square pads with widths of 10, 14 and 9 µm.
@@ -106,7 +106,7 @@ Keep the offset at 2 µm and change ``join_type`` to compare the corners.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/buffer_joins.png
+.. image:: image/buffer_joins.png
    :width: 680px
    :align: center
    :alt: Miter, round, bevel and square joins from left to right.
@@ -123,7 +123,7 @@ to the right with SQUARE than with BEVEL.
 
       **MITER**
 
-      .. image:: ../image/buffer_miter_zoom.png
+      .. image:: image/buffer_miter_zoom.png
          :width: 320px
          :align: center
          :alt: Upper-right corner with a MITER join.
@@ -132,7 +132,7 @@ to the right with SQUARE than with BEVEL.
 
       **ROUND**
 
-      .. image:: ../image/buffer_round_zoom.png
+      .. image:: image/buffer_round_zoom.png
          :width: 320px
          :align: center
          :alt: Upper-right corner with a ROUND join.
@@ -141,7 +141,7 @@ to the right with SQUARE than with BEVEL.
 
       **BEVEL**
 
-      .. image:: ../image/buffer_bevel_zoom.png
+      .. image:: image/buffer_bevel_zoom.png
          :width: 320px
          :align: center
          :alt: Upper-right corner with a BEVEL join.
@@ -150,7 +150,7 @@ to the right with SQUARE than with BEVEL.
 
       **SQUARE**
 
-      .. image:: ../image/buffer_square_zoom.png
+      .. image:: image/buffer_square_zoom.png
          :width: 320px
          :align: center
          :alt: Upper-right corner with a SQUARE join.
@@ -186,7 +186,7 @@ Use ``miter_limit`` with ``MITER`` to control how far the tip extends.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/buffer_miter.png
+.. image:: image/buffer_miter.png
    :width: 680px
    :align: center
    :alt: Original triangle above two offsets with a clipped tip and a sharp tip.
@@ -224,7 +224,7 @@ An offset of −2 µm leaves a 1 µm wide ring.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/buffer_ring.png
+.. image:: image/buffer_ring.png
    :width: 680px
    :align: center
    :alt: Three rings with widths of 5, 9 and 1 µm.
@@ -267,7 +267,7 @@ clearance area, or buffer each pad separately to keep both outlines.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/buffer_polygon_set.png
+.. image:: image/buffer_polygon_set.png
    :width: 680px
    :align: center
    :alt: Two separate pads, a single merged offset and two overlapping offsets.

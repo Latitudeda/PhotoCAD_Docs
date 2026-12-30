@@ -18,7 +18,9 @@ PhotoCAD User Manual
    03_components/index
    04_Circuit/index
    06_GPDK/index
+   05_common_methods/index
    04_autorouting/index
+   10_awg/index
 
 .. toctree::
    :caption: Examples
@@ -47,7 +49,5 @@ PhotoCAD User Manual
    04_Circuit/index
    06_GPDK/index
    07_Psim/index
-   09_api/index
-   10_awg/index
 
 

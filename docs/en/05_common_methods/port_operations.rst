@@ -68,7 +68,7 @@ the electrical pin.
    device = fp.Device(name="terminals", content=[], ports=[port, pin])
    fp.plot(device)
 
-.. image:: ../image/ports_basic.png
+.. image:: image/ports_basic.png
    :width: 680px
    :align: center
    :alt: Optical port op_0 at the origin and electrical pin ep_0 at (20, 10).
@@ -125,7 +125,7 @@ GDS file to the ``local`` folder and open the PhotoCAD Layout View.
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
    fp.plot(library)
 
-.. image:: ../image/ports_links.png
+.. image:: image/ports_links.png
    :width: 680px
    :align: center
    :alt: A straight optical waveguide above a straight M1 metal line.
@@ -164,7 +164,7 @@ begins. The port at the end follows the outgoing tangent.
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
    fp.plot(library)
 
-.. image:: ../image/ports_optical.png
+.. image:: image/ports_optical.png
    :width: 680px
    :align: center
    :alt: Quarter-circle waveguide core with op_0 at the bottom and op_1 at the left.
@@ -209,7 +209,7 @@ second instance of the pad and access its pin by name.
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
    fp.plot(library)
 
-.. image:: ../image/ports_electrical.png
+.. image:: image/ports_electrical.png
    :width: 680px
    :align: center
    :alt: An M1 trace leaves the lower pad to the right and enters the upper pad from below.
@@ -252,7 +252,7 @@ The ``y_sorted`` property orders them from bottom to top. Use
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
    fp.plot(library)
 
-.. image:: ../image/ports_selection.png
+.. image:: image/ports_selection.png
    :width: 680px
    :align: center
    :alt: Straight waveguides extend the lower and upper outputs of a 2 by 3 MMI.
@@ -298,7 +298,7 @@ on the parent device.
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
    fp.plot(library)
 
-.. image:: ../image/ports_inherit.png
+.. image:: image/ports_inherit.png
    :width: 680px
    :align: center
    :alt: The parent splitter exposes one input on the left and two outputs on the right.
@@ -358,7 +358,7 @@ to omit its marker from the layout.
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
    fp.plot(library)
 
-.. image:: ../image/ports_hidden.png
+.. image:: image/ports_hidden.png
    :width: 680px
    :align: center
    :alt: A straight waveguide with only the left port marked.

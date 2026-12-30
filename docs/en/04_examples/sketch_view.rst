@@ -47,7 +47,7 @@ The views below show the full layout and cached sketches on engine 1.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/chip_full.png
+      .. image:: image/chip_full.png
          :width: 640px
          :align: center
          :alt: Full layout with 240 MZM sites and optical and electrical reference structures.
@@ -56,7 +56,7 @@ The views below show the full layout and cached sketches on engine 1.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/chip_sketch.png
+      .. image:: image/chip_sketch.png
          :width: 640px
          :align: center
          :alt: The same chip with 240 MZM sketches and the original external optical routes.
@@ -110,8 +110,8 @@ The following settings belong to ``fp.SketchConfig``.
      - Use the bounding box by default. Set to ``True`` to follow the
        component outline.
 
-Basic Usage
------------
+Selecting Components for Sketch View
+------------------------------------
 
 Pass PCell classes and instance names together in the same list.
 A class selects all its instances, and a name selects an individual
@@ -122,7 +122,7 @@ The grating coupler ``gc_1`` retains its full geometry.
 
 .. code-block:: python
 
-   device = device.use_sketch_view([pdk.DirectionalCouplerBend, "gc_0"])
+    device = device.use_sketch_view([pdk.DirectionalCouplerBend, "gc_0"])
 
 The example below connects two directional couplers with two straight
 waveguides. The ``view`` variable and ``if`` branches are only for
@@ -134,67 +134,67 @@ process for each setting.
 
 .. code-block:: python
 
-   from pathlib import Path
+    from pathlib import Path
 
-   import fnpcell.all as fp
-   from gpdk import all as pdk
-   from gpdk.technology import get_technology
+    import fnpcell.all as fp
+    from gpdk import all as pdk
+    from gpdk.technology import get_technology
 
-   TECH = get_technology()
-   view = "full"  # full, both, one, or outline
-
-
-   class CouplerPair(fp.PCell):
-       def build(self):
-           insts, elems, ports = super().build()
-           coupler = pdk.DirectionalCouplerBend(
-               coupler_spacing=1.5,
-               coupler_length=31,
-               bend_radius=25,
-               waveguide_type=TECH.WG.MWG.C.WIRE,
-           )
-           left = coupler.rotated(degrees=-90)
-           right = left.translated(130, 0)
-           insts += left, "dc_0"
-           insts += right, "dc_1"
-
-           # Connect the upper and lower pairs of facing ports.
-           insts += fp.LinkBetween(start=left["op_0"], end=right["op_1"])
-           insts += fp.LinkBetween(start=left["op_3"], end=right["op_2"])
-
-           # Expose only the four outer ports.
-           ports += left["op_1"].with_name("in_top")
-           ports += left["op_2"].with_name("in_bottom")
-           ports += right["op_0"].with_name("out_top")
-           ports += right["op_3"].with_name("out_bottom")
-           return insts, elems, ports
+    TECH = get_technology()
+    view = "full"  # full, both, one, or outline
 
 
-   device = CouplerPair()
-   if view == "both":
-       # Select every instance of this class.
-       device = device.use_sketch_view([pdk.DirectionalCouplerBend])
-   elif view == "one":
-       # Select only the instance on the right.
-       device = device.use_sketch_view(["dc_1"])
-   elif view == "outline":
-       config = fp.SketchConfig(
-           sketch_layer=TECH.LAYER.TEXT_NOTE,
-           marker_layer=TECH.LAYER.FLYLINE_MARK,
-           marker_width=5,
-           marker_length=5,
-           silhouette_mode=True,
-       )
-       device = device.use_sketch_view(["dc_1"], config=config)
-   elif view != "full":
-       raise ValueError("Choose full, both, one or outline")
+    class CouplerPair(fp.PCell):
+        def build(self):
+            insts, elems, ports = super().build()
+            coupler = pdk.DirectionalCouplerBend(
+                coupler_spacing=1.5,
+                coupler_length=31,
+                bend_radius=25,
+                waveguide_type=TECH.WG.MWG.C.WIRE,
+            )
+            left = coupler.rotated(degrees=-90)
+            right = left.translated(130, 0)
+            insts += left, "dc_0"
+            insts += right, "dc_1"
 
-   output = Path(__file__).resolve().parent / "local"
-   output.mkdir(exist_ok=True)
-   library = fp.Library()
-   library += device
-   fp.export_gds(library, file=output / f"pair_{view}.gds")
-   fp.plot(library)
+            # Connect the upper and lower pairs of facing ports.
+            insts += fp.LinkBetween(start=left["op_0"], end=right["op_1"])
+            insts += fp.LinkBetween(start=left["op_3"], end=right["op_2"])
+
+            # Expose only the four outer ports.
+            ports += left["op_1"].with_name("in_top")
+            ports += left["op_2"].with_name("in_bottom")
+            ports += right["op_0"].with_name("out_top")
+            ports += right["op_3"].with_name("out_bottom")
+            return insts, elems, ports
+
+
+    device = CouplerPair()
+    if view == "both":
+        # Select every instance of this class.
+        device = device.use_sketch_view([pdk.DirectionalCouplerBend])
+    elif view == "one":
+        # Select only the instance on the right.
+        device = device.use_sketch_view(["dc_1"])
+    elif view == "outline":
+        config = fp.SketchConfig(
+            sketch_layer=TECH.LAYER.TEXT_NOTE,
+            marker_layer=TECH.LAYER.FLYLINE_MARK,
+            marker_width=5,
+            marker_length=5,
+            silhouette_mode=True,
+        )
+        device = device.use_sketch_view(["dc_1"], config=config)
+    elif view != "full":
+        raise ValueError("Choose full, both, one or outline")
+
+    output = Path(__file__).resolve().parent / "local"
+    output.mkdir(exist_ok=True)
+    library = fp.Library()
+    library += device
+    fp.export_gds(library, file=output / f"pair_{view}.gds")
+    fp.plot(library)
 
 The script saves each layout as ``local/pair_{view}.gds``. Both
 connecting waveguides remain visible in all four views. Red arrows
@@ -204,7 +204,7 @@ mark the ports on each sketch.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/sketch_full.png
+      .. image:: image/sketch_full.png
          :width: 640px
          :align: center
          :alt: Two directional couplers joined by upper and lower straight waveguides.
@@ -213,7 +213,7 @@ mark the ports on each sketch.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/sketch_both.png
+      .. image:: image/sketch_both.png
          :width: 640px
          :align: center
          :alt: Two bounding boxes connected by the original pair of straight waveguides.
@@ -224,7 +224,7 @@ mark the ports on each sketch.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/sketch_one.png
+      .. image:: image/sketch_one.png
          :width: 640px
          :align: center
          :alt: The left coupler retains its waveguides and the right coupler becomes a bounding box.
@@ -233,7 +233,7 @@ mark the ports on each sketch.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/sketch_outline.png
+      .. image:: image/sketch_outline.png
          :width: 640px
          :align: center
          :alt: The right sketch follows the bends of the coupler and retains its four port arrows.
@@ -242,7 +242,7 @@ mark the ports on each sketch.
 
 .. _sketch-mzm-site:
 
-Rerouting with Cached MZMs
+Rerouting an MZM Test Chip
 --------------------------
 
 The following example changes the optical routes at 40 of the 240
@@ -257,11 +257,11 @@ to the library.
 
 .. code-block:: python
 
-   device = TestChip()
-   if use_sketch:
-       device = device.use_sketch_view([ProbeMZM])
-   library = fp.Library()
-   library += device
+    device = TestChip()
+    if use_sketch:
+        device = device.use_sketch_view([ProbeMZM])
+    library = fp.Library()
+    library += device
 
 Compare the two views of the same site. The waveguides still reach
 the marked ports when the MZM is shown as a sketch.
@@ -270,7 +270,7 @@ the marked ports when the MZM is shown as a sketch.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/chip_full_site.png
+      .. image:: image/chip_full_site.png
          :width: 640px
          :align: center
          :alt: Complete R1C1 with both probe banks and the four fiber channels.
@@ -279,7 +279,7 @@ the marked ports when the MZM is shown as a sketch.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/chip_sketch_site.png
+      .. image:: image/chip_sketch_site.png
          :width: 640px
          :align: center
          :alt: R1C1 with the two optical routes and the local reference loop around the sketch.
@@ -299,7 +299,7 @@ identical cells, the time savings may be smaller.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/chip_pad_bank.png
+      .. image:: image/chip_pad_bank.png
          :width: 640px
          :align: center
          :alt: The five right-hand probe pads and their metal tapers.
@@ -308,7 +308,7 @@ identical cells, the time savings may be smaller.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/chip_pad_vias.png
+      .. image:: image/chip_pad_vias.png
          :width: 640px
          :align: center
          :alt: The 90 by 68 VIA1 grid in the center pad.
@@ -319,7 +319,7 @@ identical cells, the time savings may be smaller.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/chip_via1_detail.png
+      .. image:: image/chip_via1_detail.png
          :width: 640px
          :align: center
          :alt: VIA1 cuts in a magnified view.
@@ -328,7 +328,7 @@ identical cells, the time savings may be smaller.
 
    .. container:: sketch-view-item
 
-      .. image:: ../image/chip_via2_detail.png
+      .. image:: image/chip_via2_detail.png
          :width: 640px
          :align: center
          :alt: VIA2 cuts in the same magnified area.

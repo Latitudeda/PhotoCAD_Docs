@@ -68,7 +68,7 @@ For files with several top-level cells, specify which one to load.
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
    fp.plot(library)
 
-.. image:: ../image/gds_import_direct.png
+.. image:: image/gds_import_direct.png
    :width: 680px
    :align: center
    :alt: Imported MMI with an input label on the left and two output labels on the right.
@@ -152,7 +152,7 @@ The script now prints ``['op_0', 'op_1', 'op_2']``.
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
    fp.plot(library)
 
-.. image:: ../image/gds_import_with_json.png
+.. image:: image/gds_import_with_json.png
    :width: 680px
    :align: center
    :alt: A straight waveguide extends 15 µm to the left of the imported MMI.
@@ -227,7 +227,7 @@ Mirror the second MMI horizontally to face the first one.
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
    fp.plot(library)
 
-.. image:: ../image/gds_import_json_cell.png
+.. image:: image/gds_import_json_cell.png
    :width: 680px
    :align: center
    :alt: Two mirrored MMI instances connected by two parallel 25 µm waveguides.

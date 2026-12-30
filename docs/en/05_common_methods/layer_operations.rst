@@ -44,7 +44,7 @@ M2 leaves only M1. To see M2 alone, exclude M1 from the original pad.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/pad_layers.png
+.. image:: image/pad_layers.png
    :width: 680px
    :align: center
    :alt: The two-layer pad, the 12 µm M1 square and the 8 µm M2 square.
@@ -95,7 +95,7 @@ layers and keeps the waveguide core.
    fp.export_gds(library, file=file)
    fp.plot(fp.import_from_gds(file=file))
 
-.. image:: ../image/port_layers.png
+.. image:: image/port_layers.png
    :width: 680px
    :align: center
    :alt: Original straight, core removed, core and icons removed, and both annotations removed with the core retained.

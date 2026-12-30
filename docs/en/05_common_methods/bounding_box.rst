@@ -69,7 +69,7 @@ Use the lower left corner to draw the box on ``DEVREC_NOTE``.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/bbox_basic.png
+.. image:: image/bbox_basic.png
    :width: 680px
    :align: center
    :alt: A hatched rectangle encloses the bend, including its cladding.
@@ -121,7 +121,7 @@ and advances ``left`` by the measured width plus a 10 µm gap.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/bbox_rotation.png
+.. image:: image/bbox_rotation.png
    :width: 680px
    :align: center
    :alt: Bends at 0, 45 and 90 degrees with aligned lower edges and 10 µm gaps between boxes.
@@ -182,7 +182,7 @@ Both views use the same device. Only the bounding box changes.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/bbox_exclude_layers.png
+.. image:: image/bbox_exclude_layers.png
    :width: 680px
    :align: center
    :alt: The left box includes the input marker. The right box stops at the bend while the marker remains visible.

@@ -60,7 +60,7 @@ to the ``local`` folder and opens the PhotoCAD Layout View.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/fillet_basic.png
+.. image:: image/fillet_basic.png
    :width: 680px
    :align: center
    :alt: Original rectangular pad, rounded pad and chamfered pad from left to right.
@@ -99,7 +99,7 @@ diagonal cut.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/fillet_sizes.png
+.. image:: image/fillet_sizes.png
    :width: 680px
    :align: center
    :alt: Top row with increasing fillet radii and bottom row with increasing chamfer lengths.
@@ -144,7 +144,7 @@ passes the same limits to ``radians_threshold`` for chamfers.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/fillet_thresholds.png
+.. image:: image/fillet_thresholds.png
    :width: 680px
    :align: center
    :alt: Fillets above and chamfers below at angle thresholds of 80, 90.5 and 136 degrees.
@@ -193,7 +193,7 @@ points.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/fillet_custom.png
+.. image:: image/fillet_custom.png
    :width: 680px
    :align: center
    :alt: A circular fillet on the left and an Euler fillet on the right.
@@ -201,7 +201,7 @@ points.
 The circular fillet is on the left and the Euler fillet is on the
 right. The detail below overlays their upper right corners.
 
-.. image:: ../image/fillet_detail.png
+.. image:: image/fillet_detail.png
    :width: 680px
    :align: center
    :alt: The red Euler profile lies outside the blue circular arc between their shared tangent points.
@@ -250,7 +250,7 @@ separately to the original set to compare the two corner profiles.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/fillet_polygon_set.png
+.. image:: image/fillet_polygon_set.png
    :width: 680px
    :align: center
    :alt: Three parallel M2 traces with square, rounded and chamfered corners from left to right.

@@ -83,7 +83,7 @@ preserve individual polygons within each set.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/bool_polygon_set.png
+.. image:: image/bool_polygon_set.png
    :align: center
    :width: 640px
    :alt: Two original rows of rectangles followed by separate and merged M1 polygons.
@@ -162,7 +162,7 @@ return ``False``.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/bool_basic_boolean_operations.png
+.. image:: image/bool_basic_boolean_operations.png
    :align: center
    :width: 640px
    :alt: A rectangle and a circle followed by their union, intersection, difference and exclusive OR.
@@ -213,7 +213,7 @@ each subsequent operand removes material from it.
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/bool_boolean_across_layers.png
+.. image:: image/bool_boolean_across_layers.png
    :align: center
    :width: 640px
    :alt: An M1 rectangle and M2 circle produce four results on MT.
@@ -269,7 +269,7 @@ that the input polygons leave uncovered. The U-shaped polygon below has an
    fp.export_gds(library, file=output_file)
    fp.plot(library)
 
-.. image:: ../image/bool_inversion.png
+.. image:: image/bool_inversion.png
    :align: center
    :width: 640px
    :alt: A U-shaped polygon, its inverse with a margin and a square filling the opening.
@@ -319,7 +319,7 @@ the same operation to a waveguide with two 90° bends.
    fp.plot(device)
    fp.plot(library)
 
-.. image:: ../image/bool_waveguide_original.png
+.. image:: image/bool_waveguide_original.png
    :align: center
    :width: 640px
    :alt: The original waveguide with core and cladding on two layers.
@@ -327,7 +327,7 @@ the same operation to a waveguide with two 90° bends.
 The first Layout View shows the original waveguide. Toggle
 ``FWG_COR`` and ``FWG_CLD`` to inspect each input separately.
 
-.. image:: ../image/bool_waveguide_trench.png
+.. image:: image/bool_waveguide_trench.png
    :align: center
    :width: 640px
    :alt: Two trench strips on FWG_TRE following the bends.
