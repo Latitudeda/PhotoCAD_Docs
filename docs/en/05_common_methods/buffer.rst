@@ -275,3 +275,44 @@ clearance area, or buffer each pad separately to keep both outlines.
 The original pads are on the left. The middle result contains one
 polygon. On the right, the two polygons retain their individual
 boundaries in the overlap.
+
+**Buffering after subtraction**
+
+The subtraction in ``plate - slot`` returns a polygon set. Calling
+``buffered(2)`` on that set expands both pieces into the 8 µm slot.
+Each edge moves 2 µm, leaving a 4 µm gap. To keep the slot 8 µm wide,
+expand the plate first and cut the slot last.
+
+.. image:: image/buffer_after_subtraction.png
+   :width: 680px
+   :align: center
+   :alt: The 8 µm slot narrows to 4 µm after buffering. Cutting it last keeps the gap at 8 µm.
+
+.. code-block:: python
+
+   import fnpcell.all as fp
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   layer = TECH.LAYER.M1_DRW
+   plate = fp.el.Rect(width=24, height=16, center=(0, 0), layer=layer)
+   slot = fp.el.Rect(width=8, height=24, center=(0, 0), layer=layer)
+
+   # Cut first, then expand both pieces of the polygon set.
+   cut = plate - slot
+   expanded = cut.buffered(2)
+
+   # Reverse the order to keep the full slot width.
+   fixed_gap = plate.buffered(2) - slot
+
+   result = fp.Device(name="slot_offsets", content=[
+       fp.el.Group(cut),
+       fp.el.Group(expanded).translated(36, 0),
+       fp.el.Group(fixed_gap).translated(72, 0),
+   ])
+
+   library = fp.Library()
+   library += result
+   output_file = TECH.OUTPUT.local_output_file(__file__)
+   fp.export_gds(library, file=output_file)
+   fp.plot(library)

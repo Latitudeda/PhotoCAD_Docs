@@ -258,3 +258,44 @@ separately to the original set to compare the two corner profiles.
 The original traces are on the left. The fillets in the center and
 the chamfers on the right also affect the corners at both ends of
 each trace.
+
+**Shaping the corners of a union**
+
+The union ``a | b`` removes the edges inside the overlap and creates
+two inside corners where the rectangles meet. Apply ``fillet()`` or
+``stub()`` directly to this polygon set to shape the entire outline.
+The circles mark the same inside corner on the union and on each result.
+
+.. image:: image/fillet_after_union.png
+   :width: 680px
+   :align: center
+   :alt: Overlapping rectangles form a stepped outline. The same inside corner gets a 5 µm fillet or a 7 µm chamfer.
+
+.. code-block:: python
+
+   import fnpcell.all as fp
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   layer = TECH.LAYER.M2_DRW
+   a = fp.el.Rect(width=28, height=18, center=(-7, -6), layer=layer)
+   b = fp.el.Rect(width=28, height=18, center=(7, 6), layer=layer)
+
+   # Merge the overlapping rectangles before shaping the corners.
+   merged = a | b
+   rounded = merged.fillet(bend_factory=5, degrees_threshold=90.5)
+   chamfered = merged.stub(stub_width=7, degrees_threshold=90.5)
+
+   # Show the inputs and union above the two alternatives.
+   result = fp.Device(name="union_corners", content=[
+       a, b,
+       fp.el.Group(merged).translated(56, 0),
+       fp.el.Group(rounded).translated(0, -46),
+       fp.el.Group(chamfered).translated(56, -46),
+   ])
+
+   library = fp.Library()
+   library += result
+   output_file = TECH.OUTPUT.local_output_file(__file__)
+   fp.export_gds(library, file=output_file)
+   fp.plot(library)
