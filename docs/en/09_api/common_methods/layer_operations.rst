@@ -51,3 +51,55 @@ M2 leaves only M1. To see M2 alone, exclude M1 from the original pad.
 
 The original pad on the left retains both layers. The center shows
 the 12 µm M1 square, and the right shows the 8 µm M2 square.
+
+Filtering Port Annotations
+--------------------------
+
+By default, ``layers_excluded()`` removes layout geometry and keeps
+port annotations. Set ``affect_ports=True`` to apply the same layer
+filter to port and pin annotations. In this GPDK example, ``PINREC_FWG``
+contains the port icons and ``PINREC_TEXT`` contains the port names.
+
+The middle two rows exclude the same layers. Compare the small icon
+at the right end of the waveguide. It disappears in the third row,
+while ``op_1`` remains visible. The last row excludes both annotation
+layers and keeps the waveguide core.
+
+.. code-block:: python
+
+   import fnpcell.all as fp
+   from gpdk import all as pdk
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   L = TECH.LAYER
+   s = pdk.Straight(length=40, waveguide_type=TECH.WG.FWG.C.WIRE)
+
+   layers = [L.PINREC_FWG, L.FWG_COR]
+   core_removed = s.layers_excluded(layers=layers)
+   no_arrows = s.layers_excluded(layers=layers, affect_ports=True)
+   no_marks = s.layers_excluded(
+       layers=[L.PINREC_FWG, L.PINREC_TEXT], affect_ports=True,
+   )
+   print([port.name for port in no_marks.ports])
+
+   result = fp.Device(name="port_layers", content=[
+       s,
+       core_removed.translated(0, -8),
+       no_arrows.translated(0, -16),
+       no_marks.translated(0, -24),
+   ])
+   library = fp.Library()
+   library += result
+   file = TECH.OUTPUT.local_output_folder(__file__).resolve() / "port_layers.gds"
+   fp.export_gds(library, file=file)
+   fp.plot(fp.import_from_gds(file=file))
+
+.. image:: ../image/port_layers.png
+   :width: 680px
+   :align: center
+   :alt: Original straight, core removed, core and icons removed, and both annotations removed with the core retained.
+
+The script reads the exported GDS file back to show the annotations.
+Both ports remain available on the filtered device. For example,
+``no_marks["op_1"]`` still gives access to the output port.

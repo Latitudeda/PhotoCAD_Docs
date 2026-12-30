@@ -1,0 +1,296 @@
+GDS Export
+==========
+
+Use ``fp.export_gds()`` to write a device or a library to a GDS file.
+You can export the same design with different layers, cell names or
+port markers without editing the original device.
+
+Parameters
+----------
+
+Pass the layout as the first argument and specify ``file`` by name.
+All other arguments are optional.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 16 52
+
+   * - Parameter
+     - Default
+     - Description
+   * - ``content``
+     - Required
+     - A cell, a cell reference or a library.
+   * - ``file``
+     - Required
+     - Output path or writable binary stream.
+   * - ``layer_mapper``
+     - ``None``
+     - A function that maps or omits GDS layer and datatype pairs.
+   * - ``max_port_depth``
+     - ``None``
+     - Number of hierarchy levels that include port and pin markers.
+   * - ``cell_naming_table``
+     - ``None``
+     - A dictionary mapping cell objects to names in the GDS file.
+   * - ``user_unit``
+     - ``None``
+     - Size of one layout unit in meters.
+   * - ``db_unit``
+     - ``None``
+     - Size of one integer coordinate step in meters.
+   * - ``auto_flatten``
+     - ``True``
+     - Handle off-grid transformations automatically. A dictionary can
+       exclude specific component classes.
+   * - ``flatten_mode``
+     - ``"cells"``
+     - How ``writer=2`` stores instances with complex transformations.
+   * - ``writer``
+     - ``None``
+     - Use the configured writer or select ``1`` or ``2`` explicitly.
+   * - ``fracture_parallelism``
+     - ``4``
+     - Parallelism setting for splitting large polygons during export.
+   * - ``open_in_application``
+     - ``False``
+     - Request that the system open the saved file in its associated application.
+
+Basic Usage
+-----------
+
+Save each example as a separate Python script. The examples write to
+the ``local`` folder next to the script. To check what the file contains,
+read it back with ``fp.import_from_gds()`` and plot the imported layout.
+
+This example exports a 1 × 2 MMI. Setting ``max_port_depth=1`` keeps
+the input and two output markers of the MMI.
+
+.. code-block:: python
+
+   import fnpcell.all as fp
+   from gpdk import all as pdk
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
+   mmi = pdk.Mmi1x2()
+   library = fp.Library()
+   library += mmi
+   file = folder / "splitter.gds"
+   fp.export_gds(library, file=file, max_port_depth=1)
+   print(file)
+   fp.plot(fp.import_from_gds(file=file))
+
+.. image:: ../image/gds_export_basic.png
+   :width: 680px
+   :align: center
+   :alt: An MMI with one input and two output port names.
+
+For a single device, you can also pass ``mmi`` directly in place of
+``library``. Use a library to export several top-level cells together.
+
+Layer Mapping
+-------------
+
+The function passed to ``layer_mapper`` receives a ``(layer, datatype)``
+pair. Return a new pair to change the destination, ``None`` to omit
+the source layer, or the original pair to keep it.
+
+The larger rectangle on M1 moves to M2 in the exported file. The
+smaller rectangle originally on M2 is omitted. Each rule applies to
+the source layer, so the new M2 rectangle remains in the file.
+
+.. code-block:: python
+
+   import fnpcell.all as fp
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   L = TECH.LAYER
+   folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
+   pad = fp.Device(name="pad", content=[
+       fp.el.Rect(width=14, height=12, center=(0, 0), layer=L.M1_DRW),
+       fp.el.Rect(width=8, height=6, center=(7, 0), layer=L.M2_DRW),
+   ])
+
+
+   def map_layer(layer):
+       if layer == L.M1_DRW.value:
+           return L.M2_DRW.value
+       if layer == L.M2_DRW.value:
+           return None
+       return layer
+
+
+   before = folder / "pad.gds"
+   after = folder / "mapped_pad.gds"
+   fp.export_gds(pad, file=before)
+   fp.export_gds(pad, file=after, layer_mapper=map_layer)
+
+   comparison = fp.Device(name="layers", content=[
+       fp.import_from_gds(file=before),
+       fp.import_from_gds(file=after).translated(26, 0),
+   ])
+   fp.plot(comparison)
+
+.. image:: ../image/gds_export_layers.png
+   :width: 680px
+   :align: center
+   :alt: M1 and M2 rectangles on the left and the larger rectangle on M2 on the right.
+
+The original export is on the left and the mapped export is on the right.
+
+Controlling Port Depth
+----------------------
+
+When a waveguide meets an MMI, the two port names at the connection
+can overlap. Set ``max_port_depth=1`` to show only the external ports
+of the splitter. Declare those ports on the parent device with ``ports``.
+The export setting does not promote child ports to the parent.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - ``max_port_depth``
+     - Markers written to the GDS file
+   * - ``None``
+     - All levels, including internal connections.
+   * - ``0``
+     - No port or pin markers.
+   * - ``1``
+     - Top-level cells only.
+   * - ``2``
+     - Top-level cells and their immediate children.
+
+.. code-block:: python
+
+   import fnpcell.all as fp
+   from gpdk import all as pdk
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
+   mmi = pdk.Mmi1x2()
+   lead = pdk.Straight(length=12, waveguide_type=TECH.WG.FWG.C.WIRE)
+   feed = fp.place(lead, "op_1", at=mmi["op_0"])
+   splitter = fp.Device(
+       name="splitter", content=[feed, mmi],
+       ports=[feed["op_0"], mmi["op_1"], mmi["op_2"]],
+   )
+
+   views = []
+   for row, depth in enumerate([None, 1, 0]):
+       file = folder / f"ports_{depth}.gds"
+       fp.export_gds(splitter, file=file, max_port_depth=depth)
+       view = fp.import_from_gds(file=file)
+       views.append(view.translated(0, -15 * row))
+
+   fp.plot(fp.Device(name="comparison", content=views))
+
+.. image:: ../image/gds_export_depth.png
+   :width: 680px
+   :align: center
+   :alt: Three exports of the same splitter with all markers, top-level markers and no markers.
+
+From top to bottom, the rows show ``None``, ``1`` and ``0``.
+Look at the junction at x = 0. The internal port names disappear in
+the middle row. The bottom row also omits the external markers.
+The waveguide and MMI geometry stays the same in all three files.
+
+Cell Naming
+-----------
+
+Use ``cell_naming_table`` to choose the names that appear in the GDS
+hierarchy. Use the underlying cells as keys. Both placements of
+``lead`` refer to the same cell, so one entry names both references.
+
+.. code-block:: python
+
+   import fnpcell.all as fp
+   from gpdk import all as pdk
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
+   lead = pdk.Straight(length=12, waveguide_type=TECH.WG.FWG.C.WIRE)
+   pair = fp.Device(name="pair", content=[lead, lead.translated(0, 10)])
+
+   fp.export_gds(
+       pair, file=folder / "pair.gds",
+       cell_naming_table={pair.cell: "TOP", lead.cell: "ACCESS"},
+   )
+   print(pair.cell.name, lead.cell.name)
+
+The GDS file contains a top cell named ``TOP`` with two references to
+``ACCESS``. The script still prints ``pair Straight``.
+
+Units and Precision
+-------------------
+
+With the GPDK defaults, one layout unit is 1 µm and one database
+unit is 1 nm. Keep ``user_unit`` fixed when changing the coordinate
+precision. A larger ``db_unit`` gives a coarser grid.
+
+.. code-block:: python
+
+   import fnpcell.all as fp
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
+   pad = fp.el.Rect(width=12, height=8, center=(6, 4), layer=TECH.LAYER.M1_DRW)
+   device = fp.Device(name="pad", content=[pad])
+
+   for nm in (1, 2):
+       fp.export_gds(
+           device, file=folder / f"pad_{nm}nm.gds",
+           user_unit=1e-6, db_unit=nm * 1e-9,
+       )
+
+The pad spans 12 µm along x in both files. Its right edge is stored
+at 12,000 database units on the 1 nm grid and 6,000 on the 2 nm grid.
+
+Exporting Rotated Instances
+---------------------------
+
+A 15° rotation can place vertices between grid points. With
+``writer=2`` and ``auto_flatten=True``, use ``flatten_mode`` to choose
+how the writer stores the rotated waveguide. Inspect the cell
+hierarchy to see the difference.
+
+.. code-block:: python
+
+   import fnpcell.all as fp
+   from gpdk import all as pdk
+   from gpdk.technology import get_technology
+
+   TECH = get_technology()
+   folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
+   lead = pdk.Straight(length=12, waveguide_type=TECH.WG.FWG.C.WIRE)
+   device = fp.Device(name="tilted", content=[lead.rotated(degrees=15)])
+
+   for mode in ("cells", "inline", "none"):
+       fp.export_gds(
+           device, file=folder / f"tilted_{mode}.gds",
+           writer=2, flatten_mode=mode,
+       )
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 78
+
+   * - Mode
+     - Contents of the top cell ``tilted``
+   * - ``"cells"``
+     - A reference to a new cell that incorporates the rotation.
+   * - ``"inline"``
+     - The transformed geometry directly in ``tilted``.
+   * - ``"none"``
+     - A reference to the original straight waveguide with a 15° rotation.
+
+To keep the original placement for all component classes, set
+``auto_flatten=False``. To exclude just the straight waveguides,
+use ``auto_flatten={pdk.Straight: False}``. The dictionary keys are
+component classes.

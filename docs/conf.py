@@ -76,22 +76,14 @@ html_theme_options = {
 html_static_path = ["_static"]
 
 
-# Section roots under the 2P0 toctree in en/index.rst.
-PREVIEW_SECTIONS = (
-    "01_Installation/", "02_QuickStart/", "03_components/", "04_Circuit/",
-    "06_GPDK/", "09_api/", "10_awg/",
-)
-
-
 def mark_preview_images(app, doctree, docname):
     from docutils import nodes
 
-    if docname.startswith(PREVIEW_SECTIONS):
-        for image in doctree.findall(nodes.image):
-            if not isinstance(image.parent, nodes.reference):
-                for name in ("no-scaled-link", "preview-image"):
-                    if name not in image["classes"]:
-                        image["classes"].append(name)
+    for image in doctree.findall(nodes.image):
+        if not isinstance(image.parent, nodes.reference):
+            for name in ("no-scaled-link", "preview-image"):
+                if name not in image["classes"]:
+                    image["classes"].append(name)
 
 
 def setup(app):

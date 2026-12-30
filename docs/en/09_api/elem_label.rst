@@ -36,7 +36,7 @@ Parameters
    * - ``font``
      - ``None`` or ``IFont``
      - ``FONT``
-     - Font used to construct the label geometry.
+     - Pass the font module's ``FONT`` object to define the glyph shapes.
    * - ``font_size``
      - ``None`` or ``float``
      - ``8``
@@ -57,8 +57,9 @@ Parameters
 Basic Usage
 -----------
 
-The font object is imported from the GPDK technology. The first example sets
-``highlight`` and creates glyph cell references with ``glyph_as_cell``. In
+The example imports ``FONT`` from ``font_std_vented.py`` and passes it to
+both labels as ``font=FONT``. The first label uses ``highlight`` and creates
+glyph cell references with ``glyph_as_cell``. In
 the second, ``at`` and ``anchor`` determine the placement and ``transform``
 rotates the label.
 
@@ -100,3 +101,25 @@ rotates the label.
 .. image:: image/elem_label.png
    :alt: Label examples using a GPDK font
    :align: center
+
+Choosing a Font
+---------------
+
+Look in ``gpdk/technology/fonts/`` under ``site-packages`` in your Python
+environment. To try Bombardier, replace the font import in the example
+above with the following line. Both labels will use the new font.
+
+.. code-block:: python
+
+   from gpdk.technology.fonts.font_bombardier import FONT
+
+If your PDK does not include this font, copy ``font_bombardier.py``
+from that folder into the same directory as your layout script.
+Import ``FONT`` from the local copy instead:
+
+.. code-block:: python
+
+   from font_bombardier import FONT
+
+Keep ``font=FONT`` in the ``fp.el.Label()`` calls. Use your own PDK's
+technology and layer definitions for the layout.
