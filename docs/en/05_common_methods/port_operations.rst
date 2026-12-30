@@ -91,8 +91,9 @@ terminal faces left (180°). Pass both specifications to
 ``fp.create_links()`` to generate the two connections.
 
 For more details on routing functions and path control, see
-*Waveguide Routing* for optical ports and *Metal Routing* for
-electrical pins under *Design a circuit*.
+:doc:`../04_Circuit/circuit_waveguide_routing` for optical ports and
+:doc:`../04_Circuit/circuit_metal_routing1` for electrical pins under
+*Design a circuit*.
 
 Run each of the following examples as a separate script to export a
 GDS file to the ``local`` folder and open the PhotoCAD Layout View.
