@@ -42,7 +42,8 @@ Creating a Port and a Pin
 
 Give each terminal a name, a position in µm and an outward direction.
 Use ``waveguide_type`` for the optical port and ``metal_line_type`` for
-the electrical pin.
+the electrical pin. In ``Terminals.build()``, add both to ``ports``
+so that you can access them by name on the PCell.
 
 .. code-block:: python
 
@@ -51,21 +52,29 @@ the electrical pin.
 
    TECH = get_technology()
 
-   port = fp.Port(
-       name="op_0",
-       position=(0, 0),
-       degrees=180,
-       waveguide_type=TECH.WG.FWG.C.WIRE,
-   )
 
-   pin = fp.Pin(
-       name="ep_0",
-       position=(20, 10),
-       degrees=90,
-       metal_line_type=TECH.METAL.M1.W20,
-   )
+   class Terminals(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           port = fp.Port(
+               name="op_0",
+               position=(0, 0),
+               degrees=180,
+               waveguide_type=TECH.WG.FWG.C.WIRE,
+           )
 
-   device = fp.Device(name="terminals", content=[], ports=[port, pin])
+           pin = fp.Pin(
+               name="ep_0",
+               position=(20, 10),
+               degrees=90,
+               metal_line_type=TECH.METAL.M1.W20,
+           )
+           ports += port
+           ports += pin
+           return insts, elems, ports
+
+
+   device = Terminals()
    fp.plot(device)
 
 .. image:: image/ports_basic.png
@@ -74,29 +83,25 @@ the electrical pin.
    :alt: Optical port op_0 at the origin and electrical pin ep_0 at (20, 10).
 
 The optical port ``op_0`` faces left (180°) and the electrical pin
-``ep_0`` faces up (90°). With ``content=[]``, the view shows only the
-terminal markers and names. Access them as ``device["op_0"]`` and
-``device["ep_0"]``.
-
-In a PCell's ``build()`` method, add the terminals to ``ports`` with
-``ports += port`` or ``ports += pin``.
+``ep_0`` faces up (90°). Since ``Terminals`` adds no elements or instances,
+the view shows only the terminal markers and names. Access them as
+``device["op_0"]`` and ``device["ep_0"]``.
 
 Connecting Ports and Pins
 -------------------------
 
-Use one ``fp.LinkBetween`` for each pair of terminals. The two optical
-ports form one pair and the two electrical pins form another.
-In each pair, the left terminal faces right (0°) and the right
-terminal faces left (180°). Pass both specifications to
-``fp.create_links()`` to generate the two connections.
+In ``ParallelLinks``, ``span`` sets the distance between the left and right
+terminals of each pair. The terminals face each other. Use one
+``fp.LinkBetween`` for the optical ports and another for the electrical
+pins. Add the connections returned by ``fp.create_links()`` to ``insts``.
 
 For more details on routing functions and path control, see
 :doc:`../04_Circuit/circuit_waveguide_routing` for optical ports and
 :doc:`../04_Circuit/circuit_metal_routing1` for electrical pins under
 *Design a circuit*.
 
-Run each of the following examples as a separate script to export a
-GDS file to the ``local`` folder and open the PhotoCAD Layout View.
+Run each example as a separate script. This script exports a GDS file
+to the ``local`` folder and opens the PhotoCAD Layout View.
 
 .. code-block:: python
 
@@ -104,22 +109,34 @@ GDS file to the ``local`` folder and open the PhotoCAD Layout View.
    from gpdk.technology import get_technology
 
    TECH = get_technology()
-   wg = TECH.WG.FWG.C.WIRE
-   metal = TECH.METAL.M1.W20
 
-   # Connect two optical ports with a waveguide.
-   op0 = fp.Port(name="op_0", position=(0, 40), degrees=0, waveguide_type=wg)
-   op1 = fp.Port(name="op_1", position=(80, 40), degrees=180, waveguide_type=wg)
 
-   # Connect two electrical pins with a metal line.
-   ep0 = fp.Pin(name="ep_0", position=(0, 0), degrees=0, metal_line_type=metal)
-   ep1 = fp.Pin(name="ep_1", position=(80, 0), degrees=180, metal_line_type=metal)
+   class ParallelLinks(fp.PCell):
+       span: float = fp.PositiveFloatParam(default=80)
 
-   links = fp.create_links(specs=[
-       fp.LinkBetween(op0, op1),
-       fp.LinkBetween(ep0, ep1),
-   ])
-   result = fp.Device(name="port_links", content=links)
+       def build(self):
+           insts, elems, ports = super().build()
+           wg = TECH.WG.FWG.C.WIRE
+           metal = TECH.METAL.M1.W20
+           x = self.span
+
+           # Connect two optical ports with a waveguide.
+           op0 = fp.Port(name="op_0", position=(0, 40), degrees=0, waveguide_type=wg)
+           op1 = fp.Port(name="op_1", position=(x, 40), degrees=180, waveguide_type=wg)
+
+           # Connect two electrical pins with a metal line.
+           ep0 = fp.Pin(name="ep_0", position=(0, 0), degrees=0, metal_line_type=metal)
+           ep1 = fp.Pin(name="ep_1", position=(x, 0), degrees=180, metal_line_type=metal)
+
+           links = fp.create_links(specs=[
+               fp.LinkBetween(op0, op1),
+               fp.LinkBetween(ep0, ep1),
+           ])
+           insts += links
+           return insts, elems, ports
+
+
+   result = ParallelLinks()
 
    library = fp.Library()
    library += result
@@ -133,13 +150,15 @@ GDS file to the ``local`` folder and open the PhotoCAD Layout View.
 
 The upper waveguide connects ``op_0`` to ``op_1`` at y = 40 µm.
 The lower metal line connects ``ep_0`` to ``ep_1`` at y = 0.
+All four terminals stay internal to ``ParallelLinks``.
 
 Adding Ports to a Bend
 ----------------------
 
-Place a port at each end of a 90° bend. The port at the start faces
-away from the bend, opposite to the direction in which the curve
-begins. The port at the end follows the outgoing tangent.
+In ``QuarterBend``, add the core to ``elems`` and a port at each end
+to ``ports``. Using ``arc.first_point`` and ``arc.last_point`` keeps the
+ports at the ends of the bend when you change ``radius``. Both ports
+face outwards along the tangent.
 
 .. code-block:: python
 
@@ -147,18 +166,31 @@ begins. The port at the end follows the outgoing tangent.
    from gpdk.technology import get_technology
 
    TECH = get_technology()
-   wg = TECH.WG.FWG.C.WIRE
-   arc = fp.g.Arc(radius=12, initial_degrees=0, final_degrees=90)
-   core = fp.el.Curve(arc, stroke_width=wg.core_width, layer=TECH.LAYER.FWG_COR)
 
-   # The start faces down and the end faces left.
-   start = fp.Port(
-       name="op_0", position=arc.first_point, degrees=-90, waveguide_type=wg,
-   )
-   end = fp.Port(
-       name="op_1", position=arc.last_point, degrees=180, waveguide_type=wg,
-   )
-   result = fp.Device(name="optical_ports", content=[core], ports=[start, end])
+
+   class QuarterBend(fp.PCell):
+       radius: float = fp.PositiveFloatParam(default=12)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           wg = TECH.WG.FWG.C.WIRE
+           arc = fp.g.Arc(radius=self.radius, initial_degrees=0, final_degrees=90)
+           core = fp.el.Curve(arc, stroke_width=wg.core_width, layer=TECH.LAYER.FWG_COR)
+           elems += core
+
+           # The start faces down and the end faces left.
+           start = fp.Port(
+               name="op_0", position=arc.first_point, degrees=-90, waveguide_type=wg,
+           )
+           end = fp.Port(
+               name="op_1", position=arc.last_point, degrees=180, waveguide_type=wg,
+           )
+           ports += start
+           ports += end
+           return insts, elems, ports
+
+
+   result = QuarterBend()
 
    library = fp.Library()
    library += result
@@ -177,9 +209,9 @@ type as the core.
 Connecting Two Pads
 -------------------
 
-Place a pin at the center of a square pad. The rectangle draws the
-metal on M1, and ``square.shape`` supplies the pin outline. Place a
-second instance of the pad and access its pin by name.
+``ContactPad`` draws a square on M1 and places ``ep_0`` at its center.
+The pin takes its outline from ``square.shape``. In ``ConnectedPads``,
+place two instances of ``ContactPad`` and connect their pins by name.
 
 .. code-block:: python
 
@@ -188,22 +220,43 @@ second instance of the pad and access its pin by name.
 
    TECH = get_technology()
    metal = TECH.METAL.M1.W20
-   square = fp.el.Rect(
-       width=50, height=50, center=(0, 0), layer=TECH.LAYER.M1_DRW,
-   )
-   pin = fp.Pin(
-       name="ep_0", position=(0, 0), degrees=0,
-       shape=square.shape, metal_line_type=metal,
-   )
-   pad = fp.Device(name="contact_pad", content=[square], ports=[pin])
-   other = pad.translated(150, 100)
 
-   # Approach the second pad from below.
-   target = other["ep_0"].with_orientation(degrees=-90)
-   links = fp.create_links(specs=[
-       fp.LinkBetween(pad["ep_0"], target, metal_line_type=metal),
-   ])
-   result = fp.Device(name="connected_pads", content=[pad, other, *links])
+
+   class ContactPad(fp.PCell):
+       side: float = fp.PositiveFloatParam(default=50)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           square = fp.el.Rect(
+               width=self.side, height=self.side, center=(0, 0), layer=TECH.LAYER.M1_DRW,
+           )
+           elems += square
+           pin = fp.Pin(
+               name="ep_0", position=(0, 0), degrees=0,
+               shape=square.shape, metal_line_type=metal,
+           )
+           ports += pin
+           return insts, elems, ports
+
+
+   class ConnectedPads(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           pad = ContactPad()
+           other = pad.translated(150, 100)
+           insts += pad
+           insts += other
+
+           # Approach the second pad from below.
+           target = other["ep_0"].with_orientation(degrees=-90)
+           links = fp.create_links(specs=[
+               fp.LinkBetween(pad["ep_0"], target, metal_line_type=metal),
+           ])
+           insts += links
+           return insts, elems, ports
+
+
+   result = ConnectedPads()
 
    library = fp.Library()
    library += result
@@ -233,20 +286,32 @@ The ``y_sorted`` property orders them from bottom to top. Use
    from gpdk.technology import get_technology
 
    TECH = get_technology()
-   mmi = pdk.Mmi(n_inputs=2, n_outputs=3)
 
-   # Read the outputs from bottom to top.
-   outputs = mmi.ports.eastwards.y_sorted
-   print([port.name for port in outputs])
-   top = outputs.reversed[0]
-   print(top.name, top.position)
 
-   # Keep only the outputs above and below the centerline.
-   p = fp.expr.ImplicitTarget()
-   outer = outputs.where(p.y != 0).order_by(p.y)
-   lead = pdk.Straight(length=15, waveguide_type=TECH.WG.FWG.C.WIRE)
-   lines = [fp.place(lead, "op_0", at=port) for port in outer]
-   result = fp.Device(name="outer_outputs", content=[mmi, *lines])
+   class OuterOutputs(fp.PCell):
+       lead_length: float = fp.PositiveFloatParam(default=15)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           mmi = pdk.Mmi(n_inputs=2, n_outputs=3)
+
+           # Read the outputs from bottom to top.
+           outputs = mmi.ports.eastwards.y_sorted
+           print([port.name for port in outputs])
+           top = outputs.reversed[0]
+           print(top.name, top.position)
+
+           # Keep only the outputs above and below the centerline.
+           p = fp.expr.ImplicitTarget()
+           outer = outputs.where(p.y != 0).order_by(p.y)
+           lead = pdk.Straight(length=self.lead_length, waveguide_type=TECH.WG.FWG.C.WIRE)
+           lines = [fp.place(lead, "op_0", at=port) for port in outer]
+           insts += mmi
+           insts += lines
+           return insts, elems, ports
+
+
+   result = OuterOutputs()
 
    library = fp.Library()
    library += result
@@ -266,10 +331,9 @@ receive a 15 µm straight waveguide each.
 Reusing and Renaming Ports
 --------------------------
 
-When building a device from smaller components, expose the ports
-that other devices will connect to. Here a straight waveguide feeds
-a 1 × 2 MMI. Use ``with_name()`` to give each external port a name
-on the parent device.
+In ``Splitter``, a straight waveguide feeds a 1 × 2 MMI. Add both
+instances to ``insts`` and only their three free ends to ``ports``.
+Use ``with_name()`` to name each port on the parent PCell.
 
 .. code-block:: python
 
@@ -278,20 +342,27 @@ on the parent device.
    from gpdk.technology import get_technology
 
    TECH = get_technology()
-   wg = TECH.WG.FWG.C.WIRE
-   mmi = pdk.Mmi1x2()
-   lead = pdk.Straight(length=15, waveguide_type=wg)
-   feed = fp.place(lead, "op_1", at=mmi["op_0"])
 
-   # Expose only the three outer ports on the parent.
-   result = fp.Device(
-       name="splitter", content=[feed, mmi],
-       ports=[
-           feed["op_0"].with_name("input"),
-           mmi["op_1"].with_name("lower"),
-           mmi["op_2"].with_name("upper"),
-       ],
-   )
+
+   class Splitter(fp.PCell):
+       lead_length: float = fp.PositiveFloatParam(default=15)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           mmi = pdk.Mmi1x2()
+           lead = pdk.Straight(length=self.lead_length, waveguide_type=TECH.WG.FWG.C.WIRE)
+           feed = fp.place(lead, "op_1", at=mmi["op_0"])
+           insts += feed
+           insts += mmi
+
+           # Expose only the three outer ports on the parent.
+           ports += feed["op_0"].with_name("input")
+           ports += mmi["op_1"].with_name("lower")
+           ports += mmi["op_2"].with_name("upper")
+           return insts, elems, ports
+
+
+   result = Splitter()
    print([port.name for port in result.ports])
 
    library = fp.Library()
@@ -304,8 +375,8 @@ on the parent device.
    :align: center
    :alt: The parent splitter exposes one input on the left and two outputs on the right.
 
-Access the input as ``result["input"]``. The child port is still
-available as ``feed["op_0"]``. The connection between the straight
+Inside ``build()``, the input is ``feed["op_0"]``. On the parent,
+access it as ``result["input"]``. The connection between the straight
 waveguide and the MMI stays internal.
 
 Changing the Waveguide Type of a Port
@@ -318,19 +389,31 @@ a different waveguide type to the new port.
 
 .. code-block:: python
 
+   import fnpcell.all as fp
    from gpdk import all as pdk
    from gpdk.technology import get_technology
 
    TECH = get_technology()
-   wg = TECH.WG.FWG.C
-   device = pdk.Straight(length=15, waveguide_type=wg.WIRE).translated(10, 5)
 
-   port = device["op_0"].detached().updated(waveguide_type=wg.EXPANDED)
 
-   print(device["op_0"].waveguide_type.core_width)  # 0.55
-   print(port.waveguide_type.core_width)            # 0.9
+   class ExpandedInput(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           wg = TECH.WG.FWG.C
+           device = pdk.Straight(length=15, waveguide_type=wg.WIRE).translated(10, 5)
+           insts += device
 
-The new port uses ``EXPANDED`` with a core width of 0.9 µm.
+           port = device["op_0"].detached().updated(waveguide_type=wg.EXPANDED)
+           ports += port
+           ports += device["op_1"]
+           print(device["op_0"].waveguide_type.core_width)  # 0.55
+           return insts, elems, ports
+
+
+   result = ExpandedInput()
+   print(result["op_0"].waveguide_type.core_width)  # 0.9
+
+The input of ``ExpandedInput`` uses ``EXPANDED`` with a core width of 0.9 µm.
 The original port still uses ``WIRE`` with a core width of 0.55 µm.
 Changing the port type leaves the straight waveguide unchanged
 and does not add a taper.
@@ -348,15 +431,28 @@ to omit its marker from the layout.
    from gpdk.technology import get_technology
 
    TECH = get_technology()
-   result = pdk.Straight(
-       length=20, waveguide_type=TECH.WG.FWG.C.WIRE,
-       port_names=["op_0", fp.Hidden("op_1")],
-   )
+
+
+   class HiddenOutput(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           wire = pdk.Straight(
+               length=20, waveguide_type=TECH.WG.FWG.C.WIRE,
+               port_names=["op_0", fp.Hidden("op_1")],
+           )
+           insts += wire
+           ports += wire["op_0"]
+           ports += wire["op_1"]
+           return insts, elems, ports
+
+
+   result = HiddenOutput()
    print(result["op_1"].position)
 
    library = fp.Library()
    library += result
-   fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))
+   output_file = TECH.OUTPUT.local_output_file(__file__)
+   fp.export_gds(library, file=output_file, max_port_depth=1)
    fp.plot(library)
 
 .. image:: image/ports_hidden.png
@@ -364,8 +460,9 @@ to omit its marker from the layout.
    :align: center
    :alt: A straight waveguide with only the left port marked.
 
-Only ``op_0`` is marked. The script still reads the position of
-``op_1`` at (20, 0) µm.
+``HiddenOutput`` exposes both ports of ``wire``. Only ``op_0`` is marked,
+but ``result["op_1"]`` still gives the output position at (20, 0) µm.
 
-To control port markers across the hierarchy when exporting a GDS file,
-see *Controlling Port Depth* in *GDS Export*.
+The export uses ``max_port_depth=1`` to avoid writing a second marker
+for ``op_0`` from the child waveguide. See *Controlling Port Depth* in
+:doc:`gds_export`.

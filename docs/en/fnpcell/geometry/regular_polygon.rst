@@ -50,8 +50,8 @@ hexagon sits directly below the first and uses ``transform`` to rotate it
 ``ContactHole`` for a width of 10 layout units.
 
 The first figure marks the vertices returned by ``shape_points`` and connects
-the last vertex to the first. The second shows the four polygons on a
-layout layer using ``fp.el.Polygon`` and ``fp.plot``.
+the last vertex to the first. In the second figure, ``RegularPolygonPattern``
+uses the same four outlines to create polygons on ``FWG_COR``.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
@@ -59,6 +59,7 @@ Save the example as a Python script and run it to export a GDS file in the
 .. code-block:: python
 
    import math
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -107,13 +108,23 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
    fig.tight_layout()
 
-   # Draw the four polygons on the same layout layer
-   device = fp.Device(
+
+   class RegularPolygonPattern(fp.PCell):
+       shapes: Sequence[fp.IShape] = fp.SequenceParam()
+       layer: fp.ILayer = fp.LayerParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for polygon in self.shapes:
+               elems += fp.el.Polygon(polygon, layer=self.layer)
+           return insts, elems, ports
+
+
+   # Convert the four shapes to polygons on FWG_COR
+   device = RegularPolygonPattern(
        name="geometry_regular_polygons",
-       content=[
-           fp.el.Polygon(polygon, layer=TECH.LAYER.FWG_COR)
-           for _, polygon in examples
-       ],
+       shapes=[polygon for _, polygon in examples],
+       layer=TECH.LAYER.FWG_COR,
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

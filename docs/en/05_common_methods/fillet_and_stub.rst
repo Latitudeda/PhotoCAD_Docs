@@ -45,15 +45,23 @@ to the ``local`` folder and opens the PhotoCAD Layout View.
 
    TECH = get_technology()
    L = TECH.LAYER
-   pad = fp.el.Rect(width=20, height=16, center=(0, 0), layer=L.FWG_COR)
 
-   rounded = pad.fillet(bend_factory=5, degrees_threshold=90.5)
-   chamfered = pad.stub(stub_width=7, degrees_threshold=90.5)
 
-   result = fp.Device(name="corner_types", content=[
-       pad, rounded.translated(26, 0), chamfered.translated(52, 0),
-   ])
+   class CornerTypes(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           pad = fp.el.Rect(width=20, height=16, center=(0, 0), layer=L.FWG_COR)
 
+           rounded = pad.fillet(bend_factory=5, degrees_threshold=90.5)
+           chamfered = pad.stub(stub_width=7, degrees_threshold=90.5)
+
+           elems += pad
+           elems += rounded.translated(26, 0)
+           elems += chamfered.translated(52, 0)
+           return insts, elems, ports
+
+
+   result = CornerTypes(name="corner_types")
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -79,20 +87,25 @@ diagonal cut.
 
    TECH = get_technology()
    L = TECH.LAYER
-   pad = fp.el.Rect(width=20, height=16, center=(0, 0), layer=L.FWG_COR)
 
-   # Compare circular radii above and chamfer lengths below.
-   content = []
-   for i, radius in enumerate((1, 3, 5)):
-       rounded = pad.fillet(bend_factory=radius, degrees_threshold=90.5)
-       content.append(rounded.translated(26 * i, 11))
 
-   for i, width in enumerate((2, 4, 6)):
-       chamfered = pad.stub(stub_width=width, degrees_threshold=90.5)
-       content.append(chamfered.translated(26 * i, -11))
+   class CornerSizes(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           pad = fp.el.Rect(width=20, height=16, center=(0, 0), layer=L.FWG_COR)
 
-   result = fp.Device(name="corner_sizes", content=content)
+           # Compare circular radii above and chamfer lengths below.
+           for i, radius in enumerate((1, 3, 5)):
+               rounded = pad.fillet(bend_factory=radius, degrees_threshold=90.5)
+               elems += rounded.translated(26 * i, 11)
 
+           for i, width in enumerate((2, 4, 6)):
+               chamfered = pad.stub(stub_width=width, degrees_threshold=90.5)
+               elems += chamfered.translated(26 * i, -11)
+           return insts, elems, ports
+
+
+   result = CornerSizes()
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -125,19 +138,24 @@ passes the same limits to ``radians_threshold`` for chamfers.
 
    TECH = get_technology()
    L = TECH.LAYER
-   trap = fp.el.Polygon(
-       [(0, 0), (30, 0), (10, 20), (0, 20)], layer=L.FWG_COR,
-   )
 
-   content = []
-   for i, angle in enumerate((80, 90.5, 136)):
-       rounded = trap.fillet(bend_factory=3, degrees_threshold=angle)
-       chamfered = trap.stub(stub_width=5, radians_threshold=math.radians(angle))
-       content.append(rounded.translated(36 * i, 26))
-       content.append(chamfered.translated(36 * i, 0))
 
-   result = fp.Device(name="corner_thresholds", content=content)
+   class AngleThresholds(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           trap = fp.el.Polygon(
+               [(0, 0), (30, 0), (10, 20), (0, 20)], layer=L.FWG_COR,
+           )
 
+           for i, angle in enumerate((80, 90.5, 136)):
+               rounded = trap.fillet(bend_factory=3, degrees_threshold=angle)
+               chamfered = trap.stub(stub_width=5, radians_threshold=math.radians(angle))
+               elems += rounded.translated(36 * i, 26)
+               elems += chamfered.translated(36 * i, 0)
+           return insts, elems, ports
+
+
+   result = AngleThresholds()
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -170,7 +188,6 @@ points.
 
    TECH = get_technology()
    L = TECH.LAYER
-   pad = fp.el.Rect(width=20, height=16, center=(0, 0), layer=L.FWG_COR)
 
 
    def euler_factory(central_angle):
@@ -178,15 +195,21 @@ points.
        return bend, bend.radius_eff
 
 
-   # Match the tangent points at each right angle.
-   radius = fp.g.EulerBend(radius_min=3, degrees=90).radius_eff
-   circular = pad.fillet(bend_factory=radius, degrees_threshold=90.5)
-   euler = pad.fillet(bend_factory=euler_factory, degrees_threshold=90.5)
+   class CornerProfiles(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           pad = fp.el.Rect(width=20, height=16, center=(0, 0), layer=L.FWG_COR)
+           # Match the tangent points at each right angle.
+           radius = fp.g.EulerBend(radius_min=3, degrees=90).radius_eff
+           circular = pad.fillet(bend_factory=radius, degrees_threshold=90.5)
+           euler = pad.fillet(bend_factory=euler_factory, degrees_threshold=90.5)
 
-   result = fp.Device(name="corner_profiles", content=[
-       circular, euler.with_layer(L.M1_DRW).translated(26, 0),
-   ])
+           elems += circular
+           elems += euler.with_layer(L.M1_DRW).translated(26, 0)
+           return insts, elems, ports
 
+
+   result = CornerProfiles(name="corner_profiles")
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -212,9 +235,9 @@ circular arc (blue) between the two tangent points.
 Processing a Polygon Set
 ------------------------
 
-Three parallel metal traces turn through 90°. Use ``polygon_set()``
-to collect all three outlines on M2. Apply ``fillet()`` and ``stub()``
-separately to the original set to compare the two corner profiles.
+``MetalTraces(width=6)`` draws three parallel traces on M2, each 6 µm
+wide with a 90° turn. Use ``polygon_set()`` to collect all three outlines.
+Apply ``fillet()`` and ``stub()`` separately to compare the two corner profiles.
 
 .. code-block:: python
 
@@ -224,26 +247,37 @@ separately to the original set to compare the two corner profiles.
    TECH = get_technology()
    L = TECH.LAYER
 
-   # Route three parallel M2 traces around a right angle.
-   lines = []
-   for offset in (0, 10, 20):
-       x = 36 - offset
-       lines.append(fp.el.Polyline(
-           raw_polyline_points=[(0, offset), (x, offset), (x, 36)],
-           stroke_width=6, layer=L.M2_DRW,
-       ))
 
-   device = fp.Device(name="metal_lines", content=lines)
-   traces = device.polygon_set(layer=L.M2_DRW)
-   rounded = traces.fillet(bend_factory=2.8, degrees_threshold=90.5)
-   chamfered = traces.stub(stub_width=4, degrees_threshold=90.5)
+   class MetalTraces(fp.PCell):
+       width: float = fp.PositiveFloatParam()
 
-   result = fp.Device(name="trace_corners", content=[
-       fp.el.Group(traces),
-       fp.el.Group(rounded).translated(48, 0),
-       fp.el.Group(chamfered).translated(96, 0),
-   ])
+       def build(self):
+           insts, elems, ports = super().build()
+           # Route three parallel M2 traces around a right angle.
+           for offset in (0, 10, 20):
+               x = 36 - offset
+               elems += fp.el.Polyline(
+                   raw_polyline_points=[(0, offset), (x, offset), (x, 36)],
+                   stroke_width=self.width, layer=L.M2_DRW,
+               )
+           return insts, elems, ports
 
+
+   class TraceCorners(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           device = MetalTraces(width=6)
+           traces = device.polygon_set(layer=L.M2_DRW)
+           rounded = traces.fillet(bend_factory=2.8, degrees_threshold=90.5)
+           chamfered = traces.stub(stub_width=4, degrees_threshold=90.5)
+
+           elems += fp.el.Group(traces)
+           elems += fp.el.Group(rounded).translated(48, 0)
+           elems += fp.el.Group(chamfered).translated(96, 0)
+           return insts, elems, ports
+
+
+   result = TraceCorners(name="trace_corners")
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -278,22 +312,31 @@ The circles mark the same inside corner on the union and on each result.
 
    TECH = get_technology()
    layer = TECH.LAYER.M2_DRW
-   a = fp.el.Rect(width=28, height=18, center=(-7, -6), layer=layer)
-   b = fp.el.Rect(width=28, height=18, center=(7, 6), layer=layer)
 
-   # Merge the overlapping rectangles before shaping the corners.
-   merged = a | b
-   rounded = merged.fillet(bend_factory=5, degrees_threshold=90.5)
-   chamfered = merged.stub(stub_width=7, degrees_threshold=90.5)
 
-   # Show the inputs and union above the two alternatives.
-   result = fp.Device(name="union_corners", content=[
-       a, b,
-       fp.el.Group(merged).translated(56, 0),
-       fp.el.Group(rounded).translated(0, -46),
-       fp.el.Group(chamfered).translated(56, -46),
-   ])
+   class SteppedPadCorners(fp.PCell):
+       radius: float = fp.PositiveFloatParam()
+       stub_width: float = fp.PositiveFloatParam()
 
+       def build(self):
+           insts, elems, ports = super().build()
+           a = fp.el.Rect(width=28, height=18, center=(-7, -6), layer=layer)
+           b = fp.el.Rect(width=28, height=18, center=(7, 6), layer=layer)
+
+           # Merge the overlapping rectangles before shaping the corners.
+           merged = a | b
+           rounded = merged.fillet(bend_factory=self.radius, degrees_threshold=90.5)
+           chamfered = merged.stub(stub_width=self.stub_width, degrees_threshold=90.5)
+
+           # Show the inputs and union above the two alternatives.
+           elems += a, b
+           elems += fp.el.Group(merged).translated(56, 0)
+           elems += fp.el.Group(rounded).translated(0, -46)
+           elems += fp.el.Group(chamfered).translated(56, -46)
+           return insts, elems, ports
+
+
+   result = SteppedPadCorners(radius=5, stub_width=7)
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)

@@ -1,10 +1,12 @@
-Element and Cell Operations
-===========================
+Combining Elements and Cells
+============================
 
-A metal mark may consist of several rectangles. A splitter may contain
-three MMIs and the waveguides between them. In both cases you can move
-the parts together. For the splitter, you also need to decide which
-ports the next circuit can connect to.
+A metal mark may consist of several rectangular elements. Each rectangle
+has a ``shape`` that defines its outline and a ``layer`` that specifies
+where it is drawn. Group the rectangles to move the mark as a unit.
+
+For a splitter, you can place three MMIs and their connecting waveguides
+in one cell and choose which ports to expose to the next circuit.
 
 .. list-table::
    :header-rows: 1
@@ -12,33 +14,41 @@ ports the next circuit can connect to.
 
    * - Task
      - Interface
-   * - Move several shapes on one layer together.
+   * - Move elements on the same layer together.
      - ``fp.el.Group``
-   * - Combine different layers or add a label to a device instance.
+   * - Combine elements across layers or label a device instance.
      - ``fp.Composite``
    * - Define a reusable unit with its own external ports.
      - ``fp.Device``
-   * - Add shapes to a device and keep its existing ports.
+   * - Add elements to a device and keep its existing ports.
      - ``device.with_patches()``
    * - Export several cells in one GDS file.
      - ``fp.Library``
 
-Save each example that starts with imports as a separate Python script.
-Run it in a PhotoCAD project with the GPDK. The scripts write GDS files
-to the ``local`` folder beside them. The figures below add labels,
-arrows and dimensions to the Layout Views for illustration. These
-annotations appear only in the guide.
+Each example defines a PCell. Inside ``build()``, add instances to
+``insts``, elements to ``elems`` and the terminals you want to expose
+to ``ports``. Instantiate the PCell after the class definition to
+preview or export it.
+
+Run each complete example as a separate script in a PhotoCAD project
+with the GPDK. The scripts save GDS files in the adjacent ``local`` folder.
+The arrows, dimensions and explanatory captions appear only in this guide.
 
 Group
 -----
 
-``fp.el.Group(*primitives)`` takes one or more shapes on the **same layer**.
-Pass the shapes individually or unpack a list with ``*``. You can set
-``origin=(x, y)`` to offset the group from its local coordinates.
-For shapes on different layers, use ``fp.Composite``.
+``fp.el.Group(*primitives)`` groups elements on the **same layer**.
+Pass the elements individually or unpack a list with ``*``. Set
+``origin=(x, y)`` to offset the group from its local origin.
+For elements on different layers, use ``fp.Composite``.
 
-Grouping Shapes
-~~~~~~~~~~~~~~~
+.. _grouping-shapes:
+
+Grouping Elements
+~~~~~~~~~~~~~~~~~
+
+In ``AlignmentMarks``, add each group to ``elems`` inside ``build()`` to
+place all four marks in one PCell.
 
 Two overlapping bars form the corner of an alignment mark.
 ``appended(tip)`` returns a new group with a third bar, leaving the
@@ -58,24 +68,32 @@ about the origin before moving it into the row.
     TECH = get_technology()
     L = TECH.LAYER
 
-    # Start with an L and add a short bar at its open end.
-    bars = [
-        fp.el.Rect(width=2, height=12, center=(-5, 0), layer=L.M1_DRW),
-        fp.el.Rect(width=12, height=2, center=(0, -5), layer=L.M1_DRW),
-    ]
-    corner = fp.el.Group(*bars)
-    tip = fp.el.Rect(width=2, height=5, center=(5, -3.5), layer=L.M1_DRW)
-    mark = corner.appended(tip)
-    turned = mark.rotated(degrees=90).translated(36, 0)
 
-    result = fp.Device(name="marks", content=[
-        corner, mark.translated(18, 0), turned,
-        mark.with_layer(L.M2_DRW).translated(54, 0),
-    ])
+    class AlignmentMarks(fp.PCell):
+        def build(self):
+            insts, elems, ports = super().build()
+            # Start with an L and add a short bar at its open end.
+            bars = [
+                fp.el.Rect(width=2, height=12, center=(-5, 0), layer=L.M1_DRW),
+                fp.el.Rect(width=12, height=2, center=(0, -5), layer=L.M1_DRW),
+            ]
+            corner = fp.el.Group(*bars)
+            tip = fp.el.Rect(width=2, height=5, center=(5, -3.5), layer=L.M1_DRW)
+            mark = corner.appended(tip)
+            turned = mark.rotated(degrees=90).translated(36, 0)
+
+            elems += corner
+            elems += mark.translated(18, 0)
+            elems += turned
+            elems += mark.with_layer(L.M2_DRW).translated(54, 0)
+            return insts, elems, ports
+
+
+    result = AlignmentMarks()
     fp.export_gds(result, file=TECH.OUTPUT.local_output_file(__file__))
     fp.plot(result)
 
-From left to right, the first two shapes show the effect of ``appended()``.
+From left to right, the first two marks show the effect of ``appended()``.
 The third is the same mark rotated by 90 degrees. On the right,
 ``with_layer()`` moves all three bars to M2 in the new copy.
 The outlines at the overlaps are still visible because grouping keeps
@@ -84,9 +102,9 @@ the individual rectangles. To merge their outlines, see :doc:`boolean_operations
 Grouping Boolean Results
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-Cutting a slot through a plate leaves two separate polygons. Pass the
-resulting ``PolygonSet`` directly to ``fp.el.Group()`` to rotate both
-pieces about the same point in one call.
+In ``SplitPlate``, subtracting the slot from the plate leaves two pieces
+separated by ``slot_width``. Pass the resulting ``PolygonSet`` to
+``fp.el.Group()`` to rotate both pieces about the same point in one call.
 
 .. image:: image/assembly_cut.png
    :width: 660px
@@ -101,15 +119,24 @@ pieces about the same point in one call.
     TECH = get_technology()
     L = TECH.LAYER
 
-    plate = fp.el.Rect(width=16, height=12, center=(0, 0), layer=L.M1_DRW)
-    slot = fp.el.Rect(width=4, height=16, center=(0, 0), layer=L.M1_DRW)
-    pieces = plate - slot
-    pair = fp.el.Group(pieces)
 
-    result = fp.Device(name="cut_plate", content=[
-        plate, pair.translated(22, 0),
-        pair.rotated(degrees=90).translated(44, 0),
-    ])
+    class SplitPlate(fp.PCell):
+        slot_width: float = fp.PositiveFloatParam()
+
+        def build(self):
+            insts, elems, ports = super().build()
+            plate = fp.el.Rect(width=16, height=12, center=(0, 0), layer=L.M1_DRW)
+            slot = fp.el.Rect(width=self.slot_width, height=16, center=(0, 0), layer=L.M1_DRW)
+            pieces = plate - slot
+            pair = fp.el.Group(pieces)
+
+            elems += plate
+            elems += pair.translated(22, 0)
+            elems += pair.rotated(degrees=90).translated(44, 0)
+            return insts, elems, ports
+
+
+    result = SplitPlate(slot_width=4)
     fp.export_gds(result, file=TECH.OUTPUT.local_output_file(__file__))
     fp.plot(result)
 
@@ -119,12 +146,14 @@ pieces rotate together, keeping the 4 µm gap between them.
 Composite
 ---------
 
-``fp.Composite(*elements)`` accepts shapes, groups and device instances.
-Each element keeps its own layer information. Apply a transformation
-to the composite when all the elements should move together.
+``fp.Composite(*elements)`` can combine elements on different layers
+with device instances. Transform the composite to move all its parts
+together. Each element stays on its original layer.
 
-Combining Multiple Layers
-~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _combining-multiple-layers:
+
+Combining Elements Across Layers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 A pad uses a 16 µm square on M1, a 12 µm square on M2 and a 5 × 5 array
 of vias. ``reposition_origin=fp.Alignment.MIDDLE_CENTER`` centers the
@@ -143,31 +172,42 @@ array at the origin shared by the two squares.
     TECH = get_technology()
     L = TECH.LAYER
 
-    bottom = fp.el.Rect(width=16, height=16, center=(0, 0), layer=L.M1_DRW)
-    top = fp.el.Rect(width=12, height=12, center=(0, 0), layer=L.M2_DRW)
-    via = fp.el.Rect(width=1, height=1, center=(0, 0), layer=L.VIA1_DRW)
-    cuts = via.new_array(
-        cols=5, rows=5, col_width=2, row_height=2,
-        reposition_origin=fp.Alignment.MIDDLE_CENTER,
-    )
-    pad = fp.Composite(bottom, top, cuts)
 
-    # Show the separate layers followed by the complete pad.
-    result = fp.Device(name="pad_layers", content=[
-        bottom, top.translated(20, 0), cuts.translated(40, 0),
-        pad.translated(60, 0),
-    ])
+    class PadLayers(fp.PCell):
+        def build(self):
+            insts, elems, ports = super().build()
+            bottom = fp.el.Rect(width=16, height=16, center=(0, 0), layer=L.M1_DRW)
+            top = fp.el.Rect(width=12, height=12, center=(0, 0), layer=L.M2_DRW)
+            via = fp.el.Rect(width=1, height=1, center=(0, 0), layer=L.VIA1_DRW)
+            cuts = via.new_array(
+                cols=5, rows=5, col_width=2, row_height=2,
+                reposition_origin=fp.Alignment.MIDDLE_CENTER,
+            )
+            pad = fp.Composite(bottom, top, cuts)
+
+            # Show the two squares and the via array before the complete pad.
+            elems += bottom
+            elems += top.translated(20, 0)
+            elems += cuts.translated(40, 0)
+            elems += pad.translated(60, 0)
+            return insts, elems, ports
+
+
+    result = PadLayers()
     fp.export_gds(result, file=TECH.OUTPUT.local_output_file(__file__))
     fp.plot(result)
 
-The first three positions show the individual layers. The call to
-``pad.translated(60, 0)`` moves all three to the last position.
+The first three positions show the M1 square, the M2 square and the via
+array separately. The call to ``pad.translated(60, 0)`` moves all three
+elements together to the last position.
 When running the script, toggle M1 and M2 in the Layout View to inspect the via array.
 
-Combining Shapes and Devices
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _combining-shapes-and-devices:
 
-Start with three separate elements. The MMI comes from ``pdk.Mmi1x2()``.
+Combining Elements with a Device
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Start with an MMI instance from ``pdk.Mmi1x2()`` and add a frame and a label.
 For the frame, extend the MMI's :doc:`bounding_box` by 2 µm on each side
 and subtract a copy inset by 0.4 µm. This leaves a thin border on M1.
 Create the letters “MMI” separately with ``fp.el.Label`` on ``TEXT_NOTE``.
@@ -177,11 +217,10 @@ Create the letters “MMI” separately with ``fp.el.Label`` on ``TEXT_NOTE``.
    :align: center
    :alt: The MMI, a hollow M1 frame and a text label shown separately.
 
-The first view offsets the frame and label just for inspection.
-To assemble them, use the original frame centered on the MMI and
-place the label above it. The left side below shows the resulting
-``fp.Composite``. The right side shows a copy shifted 60 µm to the
-right with the same frame and label.
+``MarkedMmi(parts_only=True)`` places the three parts side by side for
+inspection. By default, ``MarkedMmi`` centers the frame on the MMI
+and places the label above it. The second view shows the resulting
+``fp.Composite`` on the left and a copy shifted 60 µm to the right.
 
 .. image:: image/assembly_frame.png
    :width: 660px
@@ -198,33 +237,47 @@ right with the same frame and label.
     TECH = get_technology()
     L = TECH.LAYER
 
-    # Build the MMI and use its bounds to size the frame.
-    mmi = pdk.Mmi1x2()
-    (x0, y0), (x1, y1) = fp.get_bounding_box(mmi)
-    box = fp.el.Rect(
-        width=x1 - x0 + 4, height=y1 - y0 + 4,
-        center=((x0 + x1) / 2, (y0 + y1) / 2), layer=L.M1_DRW,
-    )
-    inset = box.buffered(-0.4)
-    frame = fp.el.Group(box - inset)
-    label = fp.el.Label(content="MMI", font=FONT, font_size=3, layer=L.TEXT_NOTE)
 
-    # Show the three parts side by side for inspection only.
-    parts = fp.Device(name="parts_preview", content=[
-        mmi, frame.translated(50, 0), label.translated(99, -1.5),
-    ])
+    class MarkedMmi(fp.PCell):
+        parts_only: bool = fp.BooleanParam(default=False)
+
+        def build(self):
+            insts, elems, ports = super().build()
+            # Build the MMI and use its bounds to size the frame.
+            mmi = pdk.Mmi1x2()
+            (x0, y0), (x1, y1) = fp.get_bounding_box(mmi)
+            box = fp.el.Rect(
+                width=x1 - x0 + 4, height=y1 - y0 + 4,
+                center=((x0 + x1) / 2, (y0 + y1) / 2), layer=L.M1_DRW,
+            )
+            inset = box.buffered(-0.4)
+            frame = fp.el.Group(box - inset)
+            label = fp.el.Label(content="MMI", font=FONT, font_size=3, layer=L.TEXT_NOTE)
+
+            if self.parts_only:
+                insts += mmi
+                elems += frame.translated(50, 0)
+                elems += label.translated(99, -1.5)
+            else:
+                tagged = fp.Composite(mmi, frame, label.translated(12, 10))
+                copy = tagged.translated(60, 0)
+                elems += tagged
+                elems += copy
+            return insts, elems, ports
+
+
+    # Show the parts separately, then export the assembled pair.
+    parts = MarkedMmi(parts_only=True)
     fp.plot(parts)
 
-    # Center the frame on the MMI and position the label above it.
-    tagged = fp.Composite(mmi, frame, label.translated(12, 10))
-    copy = tagged.translated(60, 0)
-    result = fp.Device(name="tagged_mmi", content=[tagged, copy])
+    result = MarkedMmi(name="tagged_mmi")
     fp.export_gds(result, file=TECH.OUTPUT.local_output_file(__file__))
     fp.plot(result)
 
 A composite has no external port list. To create a cell with the
-original MMI ports, use the unshifted ``tagged`` from the example. The port
-coordinates and the MMI then share the same local origin.
+original MMI ports, insert the following line just after ``tagged``
+is defined in ``build()``. At that point, the MMI and its ports share
+the same local origin.
 
 .. code-block:: python
 
@@ -255,7 +308,7 @@ and external ports. Each reference places that cell in a layout.
    * - ``name``
      - Name of the cell. Choose a name you can recognize in the GDS hierarchy.
    * - ``content``
-     - Shapes, placed instances and routes that make up the cell.
+     - Elements, placed instances and routes that make up the cell.
    * - ``ports``
      - Terminals to expose on the device. Omitting this argument leaves
        the device with no external ports, even when its children have ports.
@@ -267,9 +320,10 @@ and external ports. Each reference places that cell in a layout.
 Creating a Device
 ~~~~~~~~~~~~~~~~~
 
-This script builds a 1 × 4 splitter in three steps. It first extends the
-three arms of a 1 × 2 MMI by 8 µm. It then exposes the free ends of the
-extensions and uses three instances of this unit to build the splitter.
+The ``Splitter`` PCell builds a 1 × 4 splitter in three stages.
+Its ``stage`` parameter lets you preview the intermediate results.
+Inside ``build()``, use ``fp.Device`` to group a 1 × 2 MMI with three
+8 µm extensions. Add the resulting instance to ``insts``.
 The complete script follows the third Layout View.
 
 .. image:: image/assembly_bare.png
@@ -277,17 +331,19 @@ The complete script follows the third Layout View.
    :align: center
    :alt: An MMI with one input extension and two output extensions, without external port labels.
 
-The first plot shows all four components. The script prints ``0`` for
-``len(bare.ports)`` because ``content=parts`` supplies only the layout.
-The child ports are still accessible through ``feed``, ``lower`` and ``upper``.
+``Splitter(stage=1)`` places all four components in ``bare``.
+Passing ``content=parts`` alone leaves ``bare.ports`` empty, so the
+script prints ``0``. Inside ``build()`` you can still access the
+ports of ``feed``, ``lower`` and ``upper``.
 
 Exposing Ports
 ~~~~~~~~~~~~~~
 
-The second device uses the same ``parts``. At the input, ``fp.place()``
-attaches ``feed["op_1"]`` to the MMI, leaving ``feed["op_0"]`` free.
-At each output the free end is ``op_1``. Give these two ends distinct
-names so a route can select the correct branch.
+``Splitter(stage=2)`` uses the same ``parts``. The input extension
+connects to the MMI at ``feed["op_1"]``, leaving ``feed["op_0"]`` free.
+The two output extensions each have a free ``op_1``. Name the three
+free ends ``in``, ``lo`` and ``hi`` in the ``ports`` argument of
+``fp.Device``. Then use ``ports += unit.ports`` to expose them on the PCell.
 
 .. image:: image/assembly_unit.png
    :width: 660px
@@ -302,22 +358,21 @@ See :doc:`port_operations` for more ways to select and rename ports.
 Reusing a Device
 ~~~~~~~~~~~~~~~~
 
-``fp.place()`` positions two more references by their ``in`` ports.
-The lower branch connects ``unit["lo"]`` to ``bottom["in"]`` and
+At the default ``stage=3``, ``fp.place()`` positions two more
+instances of ``unit`` by their ``in`` ports. The lower branch connects ``unit["lo"]`` to ``bottom["in"]`` and
 the upper branch connects ``unit["hi"]`` to ``top["in"]``.
-Include the two routes from ``fp.create_links()`` in the parent
-device along with the three instances.
+Add both routes from ``fp.create_links()`` to ``insts`` alongside
+the three instances.
 
 .. image:: image/assembly_splitter.png
    :width: 660px
    :align: center
    :alt: A 1 × 4 splitter with the lower two outputs numbered 1 and 2 and the upper outputs numbered 3 and 4.
 
-The parent exposes one input and four outputs, numbered from bottom
-to top. The final preview hides the cladding to show the routes.
-The exported GDS keeps the cladding. ``max_port_depth=1`` limits the
-exported port markers to the parent level. The ``ports`` argument
-determines which ports belong to that level.
+Add only the input and the four free outputs to ``ports``, numbering
+the outputs from bottom to top. The final preview hides the cladding
+to show the routes. The GDS keeps the cladding and uses
+``max_port_depth=1`` to show port markers only at the parent level.
 
 **Complete 1 × 4 splitter example**
 
@@ -329,43 +384,67 @@ determines which ports belong to that level.
 
     TECH = get_technology()
 
-    # Extend the three arms.
-    mmi = pdk.Mmi(n_inputs=1, n_outputs=2, mid_wav_core_width=8, trace_spacing=5)
-    lead = pdk.Straight(length=8)
-    feed = fp.place(lead, "op_1", at=mmi["op_0"])
-    lower = fp.place(lead, "op_0", at=mmi["op_1"])
-    upper = fp.place(lead, "op_0", at=mmi["op_2"])
-    parts = [mmi, feed, lower, upper]
-    bare = fp.Device(name="extensions", content=parts)
+
+    class Splitter(fp.PCell):
+        stage: int = fp.IntParam(min=1, max=3, default=3)
+
+        def build(self):
+            insts, elems, ports = super().build()
+            # Extend the three arms.
+            mmi = pdk.Mmi(
+                n_inputs=1, n_outputs=2, mid_wav_core_width=8, trace_spacing=5,
+            )
+            lead = pdk.Straight(length=8)
+            feed = fp.place(lead, "op_1", at=mmi["op_0"])
+            lower = fp.place(lead, "op_0", at=mmi["op_1"])
+            upper = fp.place(lead, "op_0", at=mmi["op_2"])
+            parts = [mmi, feed, lower, upper]
+
+            if self.stage == 1:
+                bare = fp.Device(name="extensions", content=parts)
+                insts += bare
+                ports += bare.ports
+                return insts, elems, ports
+
+            # Expose only the free ends.
+            unit = fp.Device(
+                name="extended_mmi", content=parts,
+                ports=[
+                    feed["op_0"].with_name("in"),
+                    lower["op_1"].with_name("lo"),
+                    upper["op_1"].with_name("hi"),
+                ],
+            )
+            insts += unit
+            if self.stage == 2:
+                ports += unit.ports
+                return insts, elems, ports
+
+            # Place two more copies and connect both branches.
+            bottom = fp.place(unit, "in", at=(90, -22))
+            top = fp.place(unit, "in", at=(90, 22))
+            links = fp.create_links(specs=[
+                fp.LinkBetween(unit["lo"], bottom["in"]),
+                fp.LinkBetween(unit["hi"], top["in"]),
+            ])
+            insts += bottom, top
+            insts += links
+
+            # Expose only the input and the four free outputs.
+            ports += unit["in"]
+            ports += bottom["lo"].with_name("out1"), bottom["hi"].with_name("out2")
+            ports += top["lo"].with_name("out3"), top["hi"].with_name("out4")
+            return insts, elems, ports
+
+
+    bare = Splitter(stage=1)
     print(len(bare.ports))
     fp.plot(bare)
 
-    # Expose only the free ends.
-    unit = fp.Device(
-        name="extended_mmi", content=parts,
-        ports=[
-            feed["op_0"].with_name("in"),
-            lower["op_1"].with_name("lo"),
-            upper["op_1"].with_name("hi"),
-        ],
-    )
+    unit = Splitter(stage=2)
     fp.plot(unit)
 
-    # Place two more copies and connect both branches.
-    bottom = fp.place(unit, "in", at=(90, -22))
-    top = fp.place(unit, "in", at=(90, 22))
-    links = fp.create_links(specs=[
-        fp.LinkBetween(unit["lo"], bottom["in"]),
-        fp.LinkBetween(unit["hi"], top["in"]),
-    ])
-    result = fp.Device(
-        name="splitter_1x4", content=[unit, bottom, top, *links],
-        ports=[
-            unit["in"],
-            bottom["lo"].with_name("out1"), bottom["hi"].with_name("out2"),
-            top["lo"].with_name("out3"), top["hi"].with_name("out4"),
-        ],
-    )
+    result = Splitter(name="splitter_1x4")
     fp.export_gds(result, file=TECH.OUTPUT.local_output_file(__file__), max_port_depth=1)
     # Hide the cladding only in the final preview.
     fp.plot(result.layers_excluded(layers=[TECH.LAYER.FWG_CLD]))
@@ -373,8 +452,10 @@ determines which ports belong to that level.
 For more on routing between instances, see :doc:`../04_Circuit/circuit_waveguide_routing`.
 For a larger tree, see :doc:`../04_examples/circuit_mmi_tree`.
 
-Patching a Device with ``with_patches()``
-------------------------------------------
+.. _patching-a-device-with-with-patches:
+
+Device Patches
+--------------
 
 If a device already has the ports you need, pass a list of additional
 elements to ``device.with_patches()``. The returned device includes the
@@ -398,23 +479,31 @@ of the marked waveguide to place a 12 µm extension.
     TECH = get_technology()
     L = TECH.LAYER
 
-    wire = pdk.Straight(length=36)
-    square = fp.el.Rect(width=2, height=2, center=(0, 0), layer=L.M1_DRW)
-    markers = [
-        square.translated(x, y)
-        for x in range(3, 36, 6) for y in (-5, 5)
-    ]
-    marked = wire.with_patches(markers)
-    tail = fp.place(pdk.Straight(length=12), "op_0", at=marked["op_1"])
-    extended = fp.Device(
-        name="extended_wire", content=[marked, tail],
-        ports=[marked["op_0"], tail["op_1"]],
-    )
 
-    # Compare the original, patched and extended waveguides.
-    result = fp.Device(name="patches", content=[
-        wire.translated(0, 14), marked, extended.translated(0, -14),
-    ])
+    class PatchedWaveguides(fp.PCell):
+        def build(self):
+            insts, elems, ports = super().build()
+            wire = pdk.Straight(length=36)
+            square = fp.el.Rect(width=2, height=2, center=(0, 0), layer=L.M1_DRW)
+            markers = [
+                square.translated(x, y)
+                for x in range(3, 36, 6) for y in (-5, 5)
+            ]
+            marked = wire.with_patches(markers)
+            tail = fp.place(pdk.Straight(length=12), "op_0", at=marked["op_1"])
+            extended = fp.Device(
+                name="extended_wire", content=[marked, tail],
+                ports=[marked["op_0"], tail["op_1"]],
+            )
+
+            # Compare the original, patched and extended waveguides.
+            insts += wire.translated(0, 14)
+            insts += marked
+            insts += extended.translated(0, -14)
+            return insts, elems, ports
+
+
+    result = PatchedWaveguides(name="patches")
     fp.export_gds(result, file=TECH.OUTPUT.local_output_file(__file__))
     fp.plot(result)
 
@@ -435,9 +524,10 @@ put both references in a parent device and add the parent to the library.
 Device and Library
 ~~~~~~~~~~~~~~~~~~
 
-Export the same two pads twice. In both cases, the second pad has
-a 24 µm offset along x. The difference is where the file stores that
-offset and which cells you can select at the top level.
+Create two instances of ``Pad`` on different layers and shift the second
+one 24 µm along x. Add both directly to the first library. For the second
+library, pass the same two instances to ``PadPair`` and add only this
+parent cell to the library.
 
 .. image:: image/assembly_library.png
    :width: 660px
@@ -468,9 +558,28 @@ at its local origin. Place ``pair`` to reuse both pads at the same spacing.
     TECH = get_technology()
     L = TECH.LAYER
 
-    pad = fp.el.Rect(width=12, height=8, center=(0, 0), layer=L.M1_DRW)
-    a = fp.Device(name="pad_A", content=[pad])
-    b = fp.Device(name="pad_B", content=[pad.with_layer(L.M2_DRW)])
+
+    class Pad(fp.PCell):
+        layer: fp.ILayer = fp.LayerParam()
+
+        def build(self):
+            insts, elems, ports = super().build()
+            elems += fp.el.Rect(width=12, height=8, center=(0, 0), layer=self.layer)
+            return insts, elems, ports
+
+
+    class PadPair(fp.PCell):
+        first: fp.IDevice = fp.DeviceParam()
+        second: fp.IDevice = fp.DeviceParam()
+
+        def build(self):
+            insts, elems, ports = super().build()
+            insts += self.first, self.second
+            return insts, elems, ports
+
+
+    a = Pad(name="pad_A", layer=L.M1_DRW)
+    b = Pad(name="pad_B", layer=L.M2_DRW)
     placed = b.translated(24, 0)
 
     # Export two independent cells.
@@ -481,7 +590,7 @@ at its local origin. Place ``pair`` to reuse both pads at the same spacing.
     fp.export_gds(separate, file=folder / "separate.gds")
 
     # Keep the offset in a parent cell.
-    pair = fp.Device(name="pair", content=[a, placed])
+    pair = PadPair(name="pair", first=a, second=placed)
     together = fp.Library()
     together += pair
     fp.export_gds(together, file=folder / "together.gds")

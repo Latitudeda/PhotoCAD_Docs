@@ -83,7 +83,7 @@ The last two examples show coarser sampling and a rotated bend at a new
 location.
 
 The first figure marks the points returned by ``curve_points``. The second
-shows the layout preview generated with ``fp.el.Curve`` and ``fp.plot``.
+shows how ``EulerBendPattern`` draws the same bends with ``fp.el.Curve``.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
@@ -91,6 +91,7 @@ Save the example as a Python script and run it to export a GDS file in the
 .. code-block:: python
 
    import math
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -171,13 +172,22 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
    fig.tight_layout()
 
+
+   class EulerBendPattern(fp.PCell):
+       bends: Sequence[fp.ICurve] = fp.SequenceParam()
+       stroke_width: float = fp.PositiveFloatParam(default=0.6)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for bend in self.bends:
+               elems += fp.el.Curve(bend, stroke_width=self.stroke_width, layer=TECH.LAYER.FWG_COR)
+           return insts, elems, ports
+
+
    # Export and preview the bends as layout elements
-   device = fp.Device(
+   device = EulerBendPattern(
        name="geometry_euler_bend_examples",
-       content=[
-           fp.el.Curve(bend, stroke_width=0.6, layer=TECH.LAYER.FWG_COR)
-           for _, bend in examples
-       ],
+       bends=[bend for _, bend in examples],
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

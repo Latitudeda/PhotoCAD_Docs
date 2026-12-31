@@ -75,9 +75,9 @@ angles in radians for a clockwise sweep and sets a coarser ``angle_step``.
 
 The first figure uses ``polygon.rings()`` to plot the boundaries after
 placement. It draws the outer and inner circles of the complete ring
-separately. The second figure shows the layout generated with
-``fp.el.Polygon`` and ``fp.plot``. The short line on the left of the ring
-joins the outer and inner boundaries in the polygon outline.
+separately. In the second figure, ``RingPattern`` converts the rings to
+polygons on ``FWG_COR``. The short line on the left of the ring joins
+the outer and inner boundaries in the polygon outline.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
@@ -85,6 +85,7 @@ Save the example as a Python script and run it to export a GDS file in the
 .. code-block:: python
 
    import math
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -143,13 +144,23 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
    fig.tight_layout()
 
-   # Draw the four shapes on the same layout layer
-   device = fp.Device(
+
+   class RingPattern(fp.PCell):
+       rings: Sequence[fp.IShape] = fp.SequenceParam()
+       layer: fp.ILayer = fp.LayerParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for ring in self.rings:
+               elems += fp.el.Polygon(ring, layer=self.layer)
+           return insts, elems, ports
+
+
+   # Convert the four shapes to polygons on FWG_COR
+   device = RingPattern(
        name="geometry_ring_examples",
-       content=[
-           fp.el.Polygon(ring, layer=TECH.LAYER.FWG_COR)
-           for _, ring in examples
-       ],
+       rings=[ring for _, ring in examples],
+       layer=TECH.LAYER.FWG_COR,
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

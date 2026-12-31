@@ -104,60 +104,67 @@ default ends.
     import fnpcell.all as fp
     from gpdk.technology import get_technology
 
-    TECH = get_technology()
 
-    # Separate horizontal and vertical radii with a width taper
-    elliptical_degrees = fp.el.EllipticalArc(
-        radius=(12, 7),
-        initial_degrees=20,
-        final_degrees=220,
-        stroke_width=1.5,
-        final_stroke_width=3,
-        taper_function=fp.TaperFunction.LINEAR,
-        layer=TECH.LAYER.M1_DRW,
-    )
+    class EllipticalArcExamples(fp.PCell):
+        def build(self):
+            insts, elems, ports = super().build()
+            TECH = get_technology()
 
-    # Equal radii with angles in radians and an explicit sampling step
-    elliptical_radians = fp.el.EllipticalArc(
-        radius=7,
-        initial_radians=0,
-        final_radians=2.4,
-        angle_step=0.04,
-        stroke_width=1.2,
-        origin=(26, 0),
-        layer=TECH.LAYER.N_DRW,
-    )
+            # Separate horizontal and vertical radii with a width taper
+            elliptical_degrees = fp.el.EllipticalArc(
+                radius=(12, 7),
+                initial_degrees=20,
+                final_degrees=220,
+                stroke_width=1.5,
+                final_stroke_width=3,
+                taper_function=fp.TaperFunction.LINEAR,
+                layer=TECH.LAYER.M1_DRW,
+            )
+            elems += elliptical_degrees
 
-    # Offset taper at a constant stroke width
-    elliptical_offset = fp.el.EllipticalArc(
-        radius=(12, 7),
-        initial_degrees=20,
-        final_degrees=220,
-        stroke_width=1.5,
-        stroke_offset=0.25,
-        final_stroke_offset=1,
-        origin=(0, -22),
-        layer=TECH.LAYER.M1_DRW,
-    )
+            # Equal radii with angles in radians and an explicit sampling step
+            elliptical_radians = fp.el.EllipticalArc(
+                radius=7,
+                initial_radians=0,
+                final_radians=2.4,
+                angle_step=0.04,
+                stroke_width=1.2,
+                origin=(26, 0),
+                layer=TECH.LAYER.N_DRW,
+            )
+            elems += elliptical_radians
 
-    # Straight extensions with default caps, translated upward
-    elliptical_extended = fp.el.EllipticalArc(
-        radius=(8, 5),
-        initial_degrees=0,
-        final_degrees=135,
-        stroke_width=1.2,
-        extension=(1, 2),
-        line_cap=(None, None),
-        origin=(26, -22),
-        transform=fp.translate(0, 1),
-        layer=TECH.LAYER.N_DRW,
-    )
+            # Offset taper at a constant stroke width
+            elliptical_offset = fp.el.EllipticalArc(
+                radius=(12, 7),
+                initial_degrees=20,
+                final_degrees=220,
+                stroke_width=1.5,
+                stroke_offset=0.25,
+                final_stroke_offset=1,
+                origin=(0, -22),
+                layer=TECH.LAYER.M1_DRW,
+            )
+            elems += elliptical_offset
 
-    examples = fp.Device(
-        name="elliptical_arc_examples",
-        content=[elliptical_degrees, elliptical_radians, elliptical_offset, elliptical_extended],
-    )
-    fp.plot(examples)
+            # Straight extensions with default caps, translated upward
+            elliptical_extended = fp.el.EllipticalArc(
+                radius=(8, 5),
+                initial_degrees=0,
+                final_degrees=135,
+                stroke_width=1.2,
+                extension=(1, 2),
+                line_cap=(None, None),
+                origin=(26, -22),
+                transform=fp.translate(0, 1),
+                layer=TECH.LAYER.N_DRW,
+            )
+            elems += elliptical_extended
+
+            return insts, elems, ports
+
+
+    fp.plot(EllipticalArcExamples())
 
 .. image:: image/elem_elliptical_arc_basic.png
    :align: center

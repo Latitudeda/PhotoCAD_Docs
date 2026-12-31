@@ -75,10 +75,10 @@ and uses ``transform`` and ``origin`` to rotate and place it.
 
 The first figure marks the sampled vertices of each closed boundary from
 ``polygon.rings()``. A complete ring has an outer contour and a separate
-hole. A ring sector has one closed contour. The second figure shows the
-filled regions using ``fp.el.Polygon`` and ``fp.plot``. The layout preview
-draws a connecting line where the polygon outline joins the outer contour
-to the hole.
+hole. A ring sector has one closed contour. In the second figure,
+``EllipticalRingPattern`` converts the rings to polygons on ``FWG_COR``.
+For a complete ring, a line joins the outer contour to the hole in
+the polygon outline.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
@@ -86,6 +86,7 @@ Save the example as a Python script and run it to export a GDS file in the
 .. code-block:: python
 
    import math
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -147,13 +148,23 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
    fig.tight_layout()
 
-   # Export and preview the rings as layout elements
-   device = fp.Device(
+
+   class EllipticalRingPattern(fp.PCell):
+       rings: Sequence[fp.IShape] = fp.SequenceParam()
+       layer: fp.ILayer = fp.LayerParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for ring in self.rings:
+               elems += fp.el.Polygon(ring, layer=self.layer)
+           return insts, elems, ports
+
+
+   # Convert the four shapes to polygons on FWG_COR
+   device = EllipticalRingPattern(
        name="elliptical_ring_examples",
-       content=[
-           fp.el.Polygon(ring, layer=TECH.LAYER.FWG_COR)
-           for _, ring in examples
-       ],
+       rings=[ring for _, ring in examples],
+       layer=TECH.LAYER.FWG_COR,
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

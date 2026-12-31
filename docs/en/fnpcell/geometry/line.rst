@@ -64,11 +64,14 @@ positions at which the waveguide width can vary. The taper uses a wider
 waveguide type at its start to make the width variation visible.
 
 The first figure marks the coordinates from ``curve_points``. The black
-rings show the three anchor positions. The second previews the straight
-waveguides and the taper with ``fp.plot``. Save the example as a Python script
+rings show the three anchor positions. In the second figure, ``LineExamples``
+uses ``lines`` for the four straight waveguides and ``taper_curve`` for the
+parabolic taper. Save the example as a Python script
 and run it to export a GDS file in the ``local`` folder next to the script.
 
 .. code-block:: python
+
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -112,22 +115,31 @@ and run it to export a GDS file in the ``local`` folder next to the script.
    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, fontsize=9)
    fig.tight_layout()
 
-   # Use the centerlines for straight and parabolic-taper waveguides
-   wire = TECH.WG.FWG.C.WIRE
-   taper_start = wire.updated(core_width=3.8, cladding_width=9.6)
-   parabolic = taper_start.tapered(
-       taper_function=fp.TaperFunction.PARABOLIC,
-       final_type=wire,
-   )
-   device = fp.Device(
+
+   class LineExamples(fp.PCell):
+       lines: Sequence[fp.ICurve] = fp.SequenceParam()
+       taper_curve: fp.ICurve = fp.CurveParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           # Use the centerlines for straight and parabolic-taper waveguides
+           wire = TECH.WG.FWG.C.WIRE
+           for line in self.lines:
+               insts += wire(curve=line)
+
+           taper_start = wire.updated(core_width=3.8, cladding_width=9.6)
+           parabolic = taper_start.tapered(
+               taper_function=fp.TaperFunction.PARABOLIC,
+               final_type=wire,
+           )
+           insts += parabolic(curve=self.taper_curve)
+           return insts, elems, ports
+
+
+   device = LineExamples(
        name="geometry_line_examples",
-       content=[
-           wire(curve=basic),
-           wire(curve=centered),
-           wire(curve=end_anchored),
-           wire(curve=sampled),
-           parabolic(curve=taper_curve),
-       ],
+       lines=[basic, centered, end_anchored, sampled],
+       taper_curve=taper_curve,
    )
    library = fp.Library()
    library += device

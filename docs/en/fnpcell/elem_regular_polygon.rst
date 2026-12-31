@@ -51,29 +51,34 @@ uses ``origin``.
    import fnpcell.all as fp
    from gpdk.technology import get_technology
 
-   TECH = get_technology()
 
-   # Six sides with translation
-   hexagon = fp.el.RegularPolygon(
-       sides=6,
-       side_length=5,
-       transform=fp.translate(-8, 0),
-       layer=TECH.LAYER.FWG_COR,
-   )
+   class RegularPolygonExamples(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           TECH = get_technology()
 
-   # Three sides with a longer side length
-   triangle = fp.el.RegularPolygon(
-       sides=3,
-       side_length=8,
-       origin=(9, 0),
-       layer=TECH.LAYER.M1_DRW,
-   )
+           # Six sides with translation
+           hexagon = fp.el.RegularPolygon(
+               sides=6,
+               side_length=5,
+               transform=fp.translate(-8, 0),
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += hexagon
 
-   examples = fp.Device(
-       name="regular_polygon_examples",
-       content=[hexagon, triangle],
-   )
-   fp.plot(examples)
+           # Three sides with a longer side length
+           triangle = fp.el.RegularPolygon(
+               sides=3,
+               side_length=8,
+               origin=(9, 0),
+               layer=TECH.LAYER.M1_DRW,
+           )
+           elems += triangle
+
+           return insts, elems, ports
+
+
+   fp.plot(RegularPolygonExamples())
 
 .. image:: image/elem_regular_polygon.png
    :alt: Six-sided and three-sided RegularPolygon examples

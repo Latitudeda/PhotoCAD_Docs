@@ -45,13 +45,16 @@ The second row shows the intersection (``&``), difference (``-``), and
 exclusive OR (``^``). The union (``|``) covers the same area as the merged
 outline.
 
-The first figure marks the vertices of each shape. The second shows the
-same six regions on M1 using ``fp.el.PolygonSet`` and ``fp.plot``.
+The first figure marks the vertices of each shape. In the second figure,
+``RegionGrid`` converts each region to an ``fp.el.PolygonSet`` on M1
+and places three polygon sets in each row.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
 
 .. code-block:: python
+
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -101,15 +104,27 @@ Save the example as a Python script and run it to export a GDS file in the
        ax.grid(alpha=0.2)
    fig.tight_layout()
 
-   # Put each region on M1 and keep the same two-row arrangement
-   layer = TECH.LAYER.M1_DRW
-   elements = []
-   for i, (_, region) in enumerate(examples):
-       element = fp.el.PolygonSet(region, layer=layer)
-       elements.append(element.translated(14 * (i % 3), -13 * (i // 3)))
 
-   # Export and preview the layout
-   device = fp.Device(name="geometry_region_examples", content=elements)
+   class RegionGrid(fp.PCell):
+       regions: Sequence[fp.g.Region] = fp.SequenceParam()
+       layer: fp.ILayer = fp.LayerParam()
+       columns: int = fp.PositiveIntParam(default=3)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for i, region in enumerate(self.regions):
+               row, col = divmod(i, self.columns)
+               element = fp.el.PolygonSet(region, layer=self.layer)
+               elems += element.translated(14 * col, -13 * row)
+           return insts, elems, ports
+
+
+   # Put each region on M1 and keep the same two-row arrangement
+   device = RegionGrid(
+       name="geometry_region_examples",
+       regions=[region for _, region in examples],
+       layer=TECH.LAYER.M1_DRW,
+   )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 
    library += device

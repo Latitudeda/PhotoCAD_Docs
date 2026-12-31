@@ -2,8 +2,8 @@ Rect
 ====
 
 ``fp.g.Rect`` creates a rectangular shape without assigning it to a layer.
-GPDK uses it for electrical pins, optical ports, and vias. To draw the
-shape on a layer, pass it to ``fp.el.Polygon``. You can also create a
+GPDK uses it for electrical pins, optical ports, and vias. To create a
+polygon, pass the shape and a layer to ``fp.el.Polygon``. You can also create a
 :ref:`Rect element <api_elem_rect>` directly.
 The class definition is in ``fnpcell`` > ``geometry`` > ``rect.pyi``.
 
@@ -62,13 +62,15 @@ four corners. The third rounds only the two corners on the right. The last
 uses ``transform`` to rotate the rectangle 30 degrees about its center.
 
 The first figure plots the boundary points returned by ``shape_points``.
-The second shows the same shapes on the metal layer using ``fp.el.Polygon``
-and ``fp.plot``.
+For the second figure, ``RectPattern`` uses ``fp.el.Polygon`` to draw
+the same four outlines on M1.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
 
 .. code-block:: python
+
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -128,13 +130,23 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
    fig.tight_layout()
 
-   # Draw the same four shapes on the metal layer
-   device = fp.Device(
+
+   class RectPattern(fp.PCell):
+       shapes: Sequence[fp.IShape] = fp.SequenceParam()
+       layer: fp.ILayer = fp.LayerParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for shape in self.shapes:
+               elems += fp.el.Polygon(shape, layer=self.layer)
+           return insts, elems, ports
+
+
+   # Convert the four shapes to polygons on M1
+   device = RectPattern(
        name="geometry_rect_examples",
-       content=[
-           fp.el.Polygon(shape, layer=TECH.LAYER.M1_DRW)
-           for _, shape in examples
-       ],
+       shapes=[shape for _, shape in examples],
+       layer=TECH.LAYER.M1_DRW,
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

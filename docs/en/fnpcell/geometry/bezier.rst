@@ -49,13 +49,15 @@ The first two examples use one and two control points. The third rotates
 the curve and places it with ``origin``. The last places its control point
 closer to the start, shifting the peak of the curve to the left.
 The first figure uses Matplotlib to mark the points returned by
-``curve_points``. The second uses ``fp.el.Curve`` and ``fp.plot`` to show
-the layout preview.
+``curve_points``. The second shows the four curves drawn by
+``BezierPattern`` with a common ``stroke_width``.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
 
 .. code-block:: python
+
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -103,13 +105,22 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
    fig.tight_layout()
 
+
+   class BezierPattern(fp.PCell):
+       curves: Sequence[fp.ICurve] = fp.SequenceParam()
+       stroke_width: float = fp.PositiveFloatParam(default=0.6)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for bezier in self.curves:
+               elems += fp.el.Curve(bezier, stroke_width=self.stroke_width, layer=TECH.LAYER.FWG_COR)
+           return insts, elems, ports
+
+
    # Preview the curves as layout elements
-   device = fp.Device(
+   device = BezierPattern(
        name="geometry_bezier_examples",
-       content=[
-           fp.el.Curve(bezier, stroke_width=0.6, layer=TECH.LAYER.FWG_COR)
-           for _, bezier in examples
-       ],
+       curves=[bezier for _, bezier in examples],
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

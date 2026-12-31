@@ -76,42 +76,48 @@ with ``angle_step`` and placement with ``transform``.
    import fnpcell.all as fp
    from gpdk.technology import get_technology
 
-   TECH = get_technology()
 
-   # Sector angles in degrees
-   ring_degrees = fp.el.Ring(
-       outer_radius=8,
-       inner_radius=4,
-       initial_degrees=30,
-       final_degrees=300,
-       origin=(-11, 0),
-       layer=TECH.LAYER.FWG_COR,
-   )
+   class RingExamples(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           TECH = get_technology()
 
-   # Sector angles in radians
-   ring_radians = fp.el.Ring(
-       outer_radius=7,
-       inner_radius=3,
-       initial_radians=math.pi / 6,
-       final_radians=3 * math.pi / 2,
-       origin=(11, 0),
-       layer=TECH.LAYER.M1_DRW,
-   )
+           # Sector angles in degrees
+           ring_degrees = fp.el.Ring(
+               outer_radius=8,
+               inner_radius=4,
+               initial_degrees=30,
+               final_degrees=300,
+               origin=(-11, 0),
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += ring_degrees
 
-   # Complete ring with an explicit angular sampling step and translation
-   ring_complete = fp.el.Ring(
-       outer_radius=7,
-       inner_radius=4,
-       angle_step=math.radians(2),
-       transform=fp.translate(0, -17),
-       layer=TECH.LAYER.FWG_COR,
-   )
+           # Sector angles in radians
+           ring_radians = fp.el.Ring(
+               outer_radius=7,
+               inner_radius=3,
+               initial_radians=math.pi / 6,
+               final_radians=3 * math.pi / 2,
+               origin=(11, 0),
+               layer=TECH.LAYER.M1_DRW,
+           )
+           elems += ring_radians
 
-   examples = fp.Device(
-       name="ring_examples",
-       content=[ring_degrees, ring_radians, ring_complete],
-   )
-   fp.plot(examples)
+           # Complete ring with an explicit angular sampling step and translation
+           ring_complete = fp.el.Ring(
+               outer_radius=7,
+               inner_radius=4,
+               angle_step=math.radians(2),
+               transform=fp.translate(0, -17),
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += ring_complete
+
+           return insts, elems, ports
+
+
+   fp.plot(RingExamples())
 
 .. image:: image/elem_ring.png
    :alt: Two ring sectors and a complete ring

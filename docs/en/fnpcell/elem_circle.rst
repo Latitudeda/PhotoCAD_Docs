@@ -68,31 +68,36 @@ second sector uses radian angles and is placed with ``origin``.
     import fnpcell.all as fp
     from gpdk.technology import get_technology
 
-    TECH = get_technology()
 
-    # Degree angles and translation
-    circle_degrees = fp.el.Circle(
-        radius=8,
-        initial_degrees=20,
-        final_degrees=160,
-        transform=fp.translate(0, 1),
-        layer=TECH.LAYER.M1_DRW,
-    )
+    class CircleExamples(fp.PCell):
+        def build(self):
+            insts, elems, ports = super().build()
+            TECH = get_technology()
 
-    # Sector angles in radians
-    circle_radians = fp.el.Circle(
-        radius=6,
-        origin=(18, -1),
-        initial_radians=0,
-        final_radians=2.4,
-        layer=TECH.LAYER.N_DRW,
-    )
+            # Degree angles and translation
+            circle_degrees = fp.el.Circle(
+                radius=8,
+                initial_degrees=20,
+                final_degrees=160,
+                transform=fp.translate(0, 1),
+                layer=TECH.LAYER.M1_DRW,
+            )
+            elems += circle_degrees
 
-    examples = fp.Device(
-        name="circle_examples",
-        content=[circle_degrees, circle_radians],
-    )
-    fp.plot(examples)
+            # Sector angles in radians
+            circle_radians = fp.el.Circle(
+                radius=6,
+                origin=(18, -1),
+                initial_radians=0,
+                final_radians=2.4,
+                layer=TECH.LAYER.N_DRW,
+            )
+            elems += circle_radians
+
+            return insts, elems, ports
+
+
+    fp.plot(CircleExamples())
 
 .. image:: image/elem_circle_basic.png
    :align: center

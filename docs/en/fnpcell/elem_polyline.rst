@@ -86,68 +86,70 @@ be inspected directly.
    import fnpcell.all as fp
    from gpdk.technology import get_technology
 
-   TECH = get_technology()
 
-   # End extensions
-   extended_polyline = fp.el.Polyline(
-       raw_polyline_points=[(0, 0), (10, 0), (16, 6), (22, 2)],
-       stroke_width=3,
-       raw_end_orientations=(math.pi, -math.pi / 4),
-       extension=(2, 2),
-       origin=(-15, -3),
-       layer=TECH.LAYER.FWG_COR,
-   )
+   class PolylineExamples(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           TECH = get_technology()
 
-   # Rotate a constant-width polyline
-   constant_polyline = fp.el.Polyline(
-       raw_polyline_points=[(-8, -8), (0, -3), (8, -8)],
-       stroke_width=2,
-       origin=(25, 0),
-       transform=fp.rotate(degrees=8),
-       layer=TECH.LAYER.M1_DRW,
-   )
+           # End extensions
+           extended_polyline = fp.el.Polyline(
+               raw_polyline_points=[(0, 0), (10, 0), (16, 6), (22, 2)],
+               stroke_width=3,
+               raw_end_orientations=(math.pi, -math.pi / 4),
+               extension=(2, 2),
+               origin=(-15, -3),
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += extended_polyline
 
-   # Taper the width and offset along a polyline
-   tapered_polyline = fp.el.Polyline(
-       raw_polyline_points=[(12, -15), (21, -12), (30, -15)],
-       stroke_width=2,
-       final_stroke_width=4,
-       stroke_offset=-0.5,
-       final_stroke_offset=0.8,
-       taper_function=fp.TaperFunction.LINEAR,
-       layer=TECH.LAYER.FWG_COR,
-   )
+           # Rotate a constant-width polyline
+           constant_polyline = fp.el.Polyline(
+               raw_polyline_points=[(-8, -8), (0, -3), (8, -8)],
+               stroke_width=2,
+               origin=(25, 0),
+               transform=fp.rotate(degrees=8),
+               layer=TECH.LAYER.M1_DRW,
+           )
+           elems += constant_polyline
 
-   # Round caps
-   round_caps = fp.el.Polyline(
-       raw_polyline_points=[(-15, -17), (3, -17)],
-       stroke_width=5,
-       line_cap=(fp.el.LineCapRound(), fp.el.LineCapRound()),
-       layer=TECH.LAYER.N_DRW,
-   )
+           # Taper the width and offset along a polyline
+           tapered_polyline = fp.el.Polyline(
+               raw_polyline_points=[(12, -15), (21, -12), (30, -15)],
+               stroke_width=2,
+               final_stroke_width=4,
+               stroke_offset=-0.5,
+               final_stroke_offset=0.8,
+               taper_function=fp.TaperFunction.LINEAR,
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += tapered_polyline
 
-   # Triangular caps
-   triangular_caps = fp.el.Polyline(
-       raw_polyline_points=[(-15, -25), (3, -25)],
-       stroke_width=5,
-       line_cap=(
-           fp.el.LineCapTriangle(ratio=0.6),
-           fp.el.LineCapTriangle(ratio=0.6),
-       ),
-       layer=TECH.LAYER.N_DRW,
-   )
+           # Round caps
+           round_caps = fp.el.Polyline(
+               raw_polyline_points=[(-15, -17), (3, -17)],
+               stroke_width=5,
+               line_cap=(fp.el.LineCapRound(), fp.el.LineCapRound()),
+               layer=TECH.LAYER.N_DRW,
+           )
+           elems += round_caps
 
-   examples = fp.Device(
-       name="polyline_examples",
-       content=[
-           extended_polyline,
-           constant_polyline,
-           tapered_polyline,
-           round_caps,
-           triangular_caps,
-       ],
-   )
-   fp.plot(examples)
+           # Triangular caps
+           triangular_caps = fp.el.Polyline(
+               raw_polyline_points=[(-15, -25), (3, -25)],
+               stroke_width=5,
+               line_cap=(
+                   fp.el.LineCapTriangle(ratio=0.6),
+                   fp.el.LineCapTriangle(ratio=0.6),
+               ),
+               layer=TECH.LAYER.N_DRW,
+           )
+           elems += triangular_caps
+
+           return insts, elems, ports
+
+
+   fp.plot(PolylineExamples())
 
 .. image:: image/elem_polyline.png
    :alt: Bent polylines above separate straight examples with round and triangular caps

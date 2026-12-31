@@ -80,75 +80,83 @@ two examples use straight centerlines so the round and triangular
    import fnpcell.all as fp
    from gpdk.technology import get_technology
 
-   TECH = get_technology()
 
-   # Tapered Bezier curve
-   raw_curve = fp.g.Bezier(
-       start=(-12, 0),
-       controls=[(-6, 10), (6, -10)],
-       end=(12, 0),
-   )
+   class CurveExamples(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           TECH = get_technology()
 
-   curve = fp.el.Curve(
-       raw_curve,
-       stroke_width=2,
-       final_stroke_width=5,
-       taper_function=fp.TaperFunction.LINEAR,
-       layer=TECH.LAYER.FWG_COR,
-   )
+           # Tapered Bezier curve
+           raw_curve = fp.g.Bezier(
+               start=(-12, 0),
+               controls=[(-6, 10), (6, -10)],
+               end=(12, 0),
+           )
 
-   # Stroke offset from the centerline
-   offset_curve = fp.el.Curve(
-       raw_curve,
-       stroke_width=3,
-       stroke_offset=-0.5,
-       final_stroke_offset=1,
-       origin=(30, 0),
-       layer=TECH.LAYER.FWG_COR,
-   )
+           curve = fp.el.Curve(
+               raw_curve,
+               stroke_width=2,
+               final_stroke_width=5,
+               taper_function=fp.TaperFunction.LINEAR,
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += curve
 
-   # End extensions with a rotation
-   extended_curve = fp.el.Curve(
-       raw_curve,
-       stroke_width=3,
-       extension=(2, 3),
-       origin=(30, -16),
-       transform=fp.rotate(degrees=8),
-       layer=TECH.LAYER.FWG_COR,
-   )
+           # Stroke offset from the centerline
+           offset_curve = fp.el.Curve(
+               raw_curve,
+               stroke_width=3,
+               stroke_offset=-0.5,
+               final_stroke_offset=1,
+               origin=(30, 0),
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += offset_curve
 
-   # Round caps
-   round_caps = fp.el.Curve(
-       fp.g.Line(
-           length=18,
-           anchor=fp.Anchor.CENTER,
-           origin=(0, -10),
-       ),
-       stroke_width=4,
-       line_cap=(fp.el.LineCapRound(), fp.el.LineCapRound()),
-       layer=TECH.LAYER.M1_DRW,
-   )
+           # End extensions with a rotation
+           extended_curve = fp.el.Curve(
+               raw_curve,
+               stroke_width=3,
+               extension=(2, 3),
+               origin=(30, -16),
+               transform=fp.rotate(degrees=8),
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += extended_curve
 
-   # Triangular caps
-   triangular_caps = fp.el.Curve(
-       fp.g.Line(
-           length=18,
-           anchor=fp.Anchor.CENTER,
-           origin=(0, -17),
-       ),
-       stroke_width=4,
-       line_cap=(
-           fp.el.LineCapTriangle(ratio=0.6),
-           fp.el.LineCapTriangle(ratio=0.6),
-       ),
-       layer=TECH.LAYER.M1_DRW,
-   )
+           # Round caps
+           round_caps = fp.el.Curve(
+               fp.g.Line(
+                   length=18,
+                   anchor=fp.Anchor.CENTER,
+                   origin=(0, -10),
+               ),
+               stroke_width=4,
+               line_cap=(fp.el.LineCapRound(), fp.el.LineCapRound()),
+               layer=TECH.LAYER.M1_DRW,
+           )
+           elems += round_caps
 
-   examples = fp.Device(
-       name="curve_examples",
-       content=[curve, offset_curve, extended_curve, round_caps, triangular_caps],
-   )
-   fp.plot(examples)
+           # Triangular caps
+           triangular_caps = fp.el.Curve(
+               fp.g.Line(
+                   length=18,
+                   anchor=fp.Anchor.CENTER,
+                   origin=(0, -17),
+               ),
+               stroke_width=4,
+               line_cap=(
+                   fp.el.LineCapTriangle(ratio=0.6),
+                   fp.el.LineCapTriangle(ratio=0.6),
+               ),
+               layer=TECH.LAYER.M1_DRW,
+           )
+           elems += triangular_caps
+
+           return insts, elems, ports
+
+
+   fp.plot(CurveExamples())
 
 .. image:: image/elem_curve.png
    :alt: Bezier curve examples and separate straight lines with round and triangular caps

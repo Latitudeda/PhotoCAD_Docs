@@ -80,43 +80,49 @@ instance uses radians and equal radii. The last sets ``angle_step`` and
    import fnpcell.all as fp
    from gpdk.technology import get_technology
 
-   TECH = get_technology()
 
-   # Different x- and y-radii with angles in degrees
-   ring_degrees = fp.el.EllipticalRing(
-       outer_radius=(10, 6),
-       inner_radius=(6, 3),
-       initial_degrees=20,
-       final_degrees=300,
-       origin=(-12, 0),
-       layer=TECH.LAYER.FWG_COR,
-   )
+   class EllipticalRingExamples(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           TECH = get_technology()
 
-   # Equal x- and y-radii with angles in radians
-   ring_radians = fp.el.EllipticalRing(
-       outer_radius=8,
-       inner_radius=4,
-       initial_radians=math.pi / 4,
-       final_radians=7 * math.pi / 4,
-       origin=(14, 0),
-       layer=TECH.LAYER.M1_DRW,
-   )
+           # Different x- and y-radii with angles in degrees
+           ring_degrees = fp.el.EllipticalRing(
+               outer_radius=(10, 6),
+               inner_radius=(6, 3),
+               initial_degrees=20,
+               final_degrees=300,
+               origin=(-12, 0),
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += ring_degrees
 
-   # Complete elliptical ring with an explicit sampling step and rotation
-   ring_complete = fp.el.EllipticalRing(
-       outer_radius=(10, 6),
-       inner_radius=(6, 3),
-       angle_step=math.radians(2),
-       origin=(0, -18),
-       transform=fp.rotate(degrees=10),
-       layer=TECH.LAYER.FWG_COR,
-   )
+           # Equal x- and y-radii with angles in radians
+           ring_radians = fp.el.EllipticalRing(
+               outer_radius=8,
+               inner_radius=4,
+               initial_radians=math.pi / 4,
+               final_radians=7 * math.pi / 4,
+               origin=(14, 0),
+               layer=TECH.LAYER.M1_DRW,
+           )
+           elems += ring_radians
 
-   examples = fp.Device(
-       name="elliptical_ring_examples",
-       content=[ring_degrees, ring_radians, ring_complete],
-   )
-   fp.plot(examples)
+           # Complete elliptical ring with an explicit sampling step and rotation
+           ring_complete = fp.el.EllipticalRing(
+               outer_radius=(10, 6),
+               inner_radius=(6, 3),
+               angle_step=math.radians(2),
+               origin=(0, -18),
+               transform=fp.rotate(degrees=10),
+               layer=TECH.LAYER.FWG_COR,
+           )
+           elems += ring_complete
+
+           return insts, elems, ports
+
+
+   fp.plot(EllipticalRingExamples())
 
 .. image:: image/elem_elliptical_ring.png
    :alt: Two elliptical ring sectors and a complete elliptical ring

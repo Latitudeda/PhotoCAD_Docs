@@ -94,7 +94,8 @@ endpoint.
 Basic Usage
 -----------
 
-The first two examples cover angle units, width taper, and ``angle_step``.
+``ArcExamples`` adds four arcs to ``elems`` in its ``build()`` method.
+The first two arcs cover angle units, width taper, and ``angle_step``.
 The third varies the stroke offset. The last shows ``extension`` and
 ``transform``, with ``line_cap=(None, None)`` for the default ends.
 
@@ -103,60 +104,67 @@ The third varies the stroke offset. The last shows ``extension`` and
     import fnpcell.all as fp
     from gpdk.technology import get_technology
 
-    TECH = get_technology()
 
-    # Tapered arc in degrees
-    arc_degrees = fp.el.Arc(
-        radius=8,
-        stroke_width=2,
-        final_stroke_width=4,
-        taper_function=fp.TaperFunction.LINEAR,
-        initial_degrees=0,
-        final_degrees=120,
-        layer=TECH.LAYER.M1_DRW,
-    )
+    class ArcExamples(fp.PCell):
+        def build(self):
+            insts, elems, ports = super().build()
+            TECH = get_technology()
 
-    # Radian angles with an explicit sampling step
-    arc_radians = fp.el.Arc(
-        radius=6,
-        stroke_width=1.5,
-        initial_radians=0,
-        final_radians=1.5708,
-        angle_step=0.05,
-        origin=(24, 0),
-        layer=TECH.LAYER.N_DRW,
-    )
+            # Tapered arc in degrees
+            arc_degrees = fp.el.Arc(
+                radius=8,
+                stroke_width=2,
+                final_stroke_width=4,
+                taper_function=fp.TaperFunction.LINEAR,
+                initial_degrees=0,
+                final_degrees=120,
+                layer=TECH.LAYER.M1_DRW,
+            )
+            elems += arc_degrees
 
-    # Offset taper at a constant stroke width
-    arc_offset = fp.el.Arc(
-        radius=8,
-        stroke_width=2,
-        stroke_offset=0.5,
-        final_stroke_offset=1.5,
-        initial_degrees=0,
-        final_degrees=120,
-        origin=(0, -17),
-        layer=TECH.LAYER.M1_DRW,
-    )
+            # Radian angles with an explicit sampling step
+            arc_radians = fp.el.Arc(
+                radius=6,
+                stroke_width=1.5,
+                initial_radians=0,
+                final_radians=1.5708,
+                angle_step=0.05,
+                origin=(24, 0),
+                layer=TECH.LAYER.N_DRW,
+            )
+            elems += arc_radians
 
-    # Straight extensions with default caps, translated upward
-    arc_extended = fp.el.Arc(
-        radius=6,
-        stroke_width=1.5,
-        initial_degrees=0,
-        final_degrees=90,
-        extension=(1, 2),
-        line_cap=(None, None),
-        origin=(24, -17),
-        transform=fp.translate(0, 2),
-        layer=TECH.LAYER.N_DRW,
-    )
+            # Offset taper at a constant stroke width
+            arc_offset = fp.el.Arc(
+                radius=8,
+                stroke_width=2,
+                stroke_offset=0.5,
+                final_stroke_offset=1.5,
+                initial_degrees=0,
+                final_degrees=120,
+                origin=(0, -17),
+                layer=TECH.LAYER.M1_DRW,
+            )
+            elems += arc_offset
 
-    examples = fp.Device(
-        name="arc_examples",
-        content=[arc_degrees, arc_radians, arc_offset, arc_extended],
-    )
-    fp.plot(examples)
+            # Straight extensions with default caps, translated upward
+            arc_extended = fp.el.Arc(
+                radius=6,
+                stroke_width=1.5,
+                initial_degrees=0,
+                final_degrees=90,
+                extension=(1, 2),
+                line_cap=(None, None),
+                origin=(24, -17),
+                transform=fp.translate(0, 2),
+                layer=TECH.LAYER.N_DRW,
+            )
+            elems += arc_extended
+
+            return insts, elems, ports
+
+
+    fp.plot(ArcExamples())
 
 .. image:: image/elem_arc_basic.png
    :align: center

@@ -34,10 +34,12 @@ the corner of a polyline defined by three waypoints. ``Path.smooth()``
 calculates the turn from the adjacent segments and places the bend at the
 corner. The two path endpoints stay at ``(0, 0)`` and ``(20, 20)``.
 
-The first figure compares the input polyline with the rounded path. The
-second shows the rounded path as a layout element using ``fp.el.Curve`` and
-``fp.plot``. Save the example as a Python script and run it to export a GDS
-file in the ``local`` folder next to the script.
+The first figure compares the input polyline with the rounded path. In the
+second figure, ``RoundedPath`` uses ``fp.el.Curve`` to draw the same path as a
+0.6 µm wide strip on ``FWG_COR``.
+
+Save the example as a Python script and run it to export a GDS file in the
+``local`` folder next to the script.
 
 .. code-block:: python
 
@@ -75,11 +77,20 @@ file in the ``local`` folder next to the script.
    ax.legend(loc="upper left")
    fig.tight_layout()
 
-   # Export and preview the rounded path as a layout element
-   device = fp.Device(
-       name="circular_bend_factory_examples",
-       content=[fp.el.Curve(path, stroke_width=0.6, layer=TECH.LAYER.FWG_COR)],
-   )
+
+   class RoundedPath(fp.PCell):
+       path: fp.ICurve = fp.CurveParam()
+       stroke_width: float = fp.PositiveFloatParam(default=0.6)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           elems += fp.el.Curve(
+               self.path, stroke_width=self.stroke_width, layer=TECH.LAYER.FWG_COR,
+           )
+           return insts, elems, ports
+
+
+   device = RoundedPath(name="circular_bend_factory_examples", path=path)
    output_file = TECH.OUTPUT.local_output_file(__file__)
 
    library += device

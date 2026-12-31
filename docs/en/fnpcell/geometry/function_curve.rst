@@ -46,10 +46,10 @@ Basic Usage
 The first example follows GPDK's ``SCosine`` implementation and passes
 its centerline to ``TECH.WG.FWG.C.WIRE``, as ``SBendCosine`` does. The
 second uses the 90-degree ``BendCosine`` from ``example_cosine_bend.py``
-and reads its centerline from
-``raw_curve``. The first figure plots the points returned by ``curve_points``.
-The second previews both waveguides, with the 90-degree bend moved to the
-right.
+and reads its centerline from ``raw_curve``. The first figure plots the
+points returned by ``curve_points``. In the second figure, ``CosinePair``
+uses the same waveguide type for both bends and moves the 90-degree bend
+to the right.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
@@ -106,13 +106,23 @@ Save the example as a Python script and run it to export a GDS file in the
        ax.set(title=label, xlabel="X", ylabel="Y", aspect="equal")
        ax.grid(alpha=0.25)
 
-   # Use the S-bend centerline as a waveguide and place the two cases side by side
-   device = fp.Device(
+
+   class CosinePair(fp.PCell):
+       s_curve: fp.ICurve = fp.CurveParam()
+       cosine_bend: BendCosine = fp.DeviceParam(type=BendCosine)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           # Draw the two bends side by side with the same waveguide type
+           wire = self.cosine_bend.waveguide_type
+           insts += wire(curve=self.s_curve)
+           insts += self.cosine_bend.translated(135, -30)
+           return insts, elems, ports
+
+
+   device = CosinePair(
        name="geometry_function_curve_examples",
-       content=[
-           wire(curve=s_curve),
-           cosine_bend.translated(135, -30),
-       ],
+       s_curve=s_curve, cosine_bend=cosine_bend,
    )
    library = fp.Library()
    library += device

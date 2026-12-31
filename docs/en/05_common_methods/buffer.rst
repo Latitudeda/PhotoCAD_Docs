@@ -25,9 +25,9 @@ Parameters
      - ``None``
      - Limits how far a mitered corner can extend relative to the offset distance.
 
-For a polygon or polygon set, the result is a ``PolygonSet`` on the
-original layer. For a geometry shape or region, the result is a
-``Region`` without a layer.
+For a polygon or polygon set on a layer, ``buffered()`` returns an
+``fp.el.PolygonSet`` on the same layer. For a shape or region without
+a layer, it returns an ``fp.g.Region``.
 
 Basic Usage
 -----------
@@ -46,18 +46,24 @@ to the ``local`` folder and opens the PhotoCAD Layout View.
 
    TECH = get_technology()
    layer = TECH.LAYER.M1_DRW
-   pad = fp.el.Rect(width=10, height=10, center=(0, 0), layer=layer)
 
-   # Allow extra space around the pad or inset the boundary.
-   expanded = pad.buffered(2)
-   inset = pad.buffered(-0.5)
 
-   result = fp.Device(name="pad_offsets", content=[
-       pad,
-       fp.el.Group(expanded).translated(18, 0),
-       fp.el.Group(inset).translated(36, 0),
-   ])
+   class PadOffsets(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           pad = fp.el.Rect(width=10, height=10, center=(0, 0), layer=layer)
 
+           # Allow extra space around the pad or inset the boundary.
+           expanded = pad.buffered(2)
+           inset = pad.buffered(-0.5)
+
+           elems += pad
+           elems += fp.el.Group(expanded).translated(18, 0)
+           elems += fp.el.Group(inset).translated(36, 0)
+           return insts, elems, ports
+
+
+   result = PadOffsets(name="pad_offsets")
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -74,7 +80,8 @@ From left to right, the original pad, the expanded pad and the inset pad.
 Join Types
 ----------
 
-Keep the offset at 2 µm and change ``join_type`` to compare the corners.
+In ``PadCorners(distance=2)``, all four pads use the same 2 µm offset.
+Only ``join_type`` changes from one pad to the next.
 
 * ``MITER`` extends the edges until they meet.
 * ``ROUND`` joins the edges with a circular arc.
@@ -89,17 +96,26 @@ Keep the offset at 2 µm and change ``join_type`` to compare the corners.
 
    TECH = get_technology()
    layer = TECH.LAYER.M1_DRW
-   pad = fp.el.Rect(width=10, height=10, center=(0, 0), layer=layer)
 
-   # Keep the offset fixed and change only the corner style.
-   styles = [fp.JoinType.MITER, fp.JoinType.ROUND,
-             fp.JoinType.BEVEL, fp.JoinType.SQUARE]
-   outlines = [pad.buffered(2, join_type=style) for style in styles]
-   result = fp.Device(name="corner_styles", content=[
-       fp.el.Group(outline).translated(18 * i, 0)
-       for i, outline in enumerate(outlines)
-   ])
 
+   class PadCorners(fp.PCell):
+       distance: float = fp.PositiveFloatParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           pad = fp.el.Rect(width=10, height=10, center=(0, 0), layer=layer)
+
+           # Keep the offset fixed and change only the corner style.
+           styles = [fp.JoinType.MITER, fp.JoinType.ROUND,
+                     fp.JoinType.BEVEL, fp.JoinType.SQUARE]
+           outlines = [pad.buffered(self.distance, join_type=style) for style in styles]
+
+           for i, outline in enumerate(outlines):
+               elems += fp.el.Group(outline).translated(18 * i, 0)
+           return insts, elems, ports
+
+
+   result = PadCorners(distance=2)
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -168,18 +184,24 @@ Use ``miter_limit`` with ``MITER`` to control how far the tip extends.
 
    TECH = get_technology()
    layer = TECH.LAYER.M1_DRW
-   tip = fp.el.Polygon([(0, 0), (10, -1), (10, 1)], layer=layer)
 
-   # Compare the same sharp tip at two limits.
-   short = tip.buffered(1, join_type=fp.JoinType.MITER, miter_limit=2)
-   long = tip.buffered(1, join_type=fp.JoinType.MITER, miter_limit=12)
 
-   result = fp.Device(name="miter_limits", content=[
-       tip,
-       fp.el.Group(short).translated(0, -6),
-       fp.el.Group(long).translated(0, -12),
-   ])
+   class MiterLimits(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           tip = fp.el.Polygon([(0, 0), (10, -1), (10, 1)], layer=layer)
 
+           # Compare the same sharp tip at two limits.
+           short = tip.buffered(1, join_type=fp.JoinType.MITER, miter_limit=2)
+           long = tip.buffered(1, join_type=fp.JoinType.MITER, miter_limit=12)
+
+           elems += tip
+           elems += fp.el.Group(short).translated(0, -6)
+           elems += fp.el.Group(long).translated(0, -12)
+           return insts, elems, ports
+
+
+   result = MiterLimits()
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -194,8 +216,10 @@ Use ``miter_limit`` with ``MITER`` to control how far the tip extends.
 The top row shows the original polygon. A limit of 2 cuts the tip
 short in the middle row. A limit of 12 keeps the sharp tip below it.
 
-Buffering Shapes with Holes
----------------------------
+.. _buffering-shapes-with-holes:
+
+Buffering a Ring
+----------------
 
 Expanding a ring moves its outer edge outward and its inner edge
 inward. A 2 µm offset increases the ring width from 5 µm to 9 µm.
@@ -208,16 +232,23 @@ An offset of −2 µm leaves a 1 µm wide ring.
 
    TECH = get_technology()
    layer = TECH.LAYER.M1_DRW
-   ring = fp.el.Ring(inner_radius=20, outer_radius=25, layer=layer)
-   expanded = ring.buffered(2, join_type=fp.JoinType.ROUND)
-   inset = ring.buffered(-2, join_type=fp.JoinType.ROUND)
 
-   result = fp.Device(name="ring_offsets", content=[
-       ring,
-       fp.el.Group(expanded).translated(60, 0),
-       fp.el.Group(inset).translated(120, 0),
-   ])
 
+   class RingOffsets(fp.PCell):
+       distance: float = fp.PositiveFloatParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           ring = fp.el.Ring(inner_radius=20, outer_radius=25, layer=layer)
+           expanded = ring.buffered(self.distance, join_type=fp.JoinType.ROUND)
+           inset = ring.buffered(-self.distance, join_type=fp.JoinType.ROUND)
+           elems += ring
+           elems += fp.el.Group(expanded).translated(60, 0)
+           elems += fp.el.Group(inset).translated(120, 0)
+           return insts, elems, ports
+
+
+   result = RingOffsets(distance=2)
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -245,22 +276,28 @@ clearance area, or buffer each pad separately to keep both outlines.
 
    TECH = get_technology()
    layer = TECH.LAYER.M1_DRW
-   pad = fp.el.Rect(width=10, height=10, center=(0, 0), layer=layer)
-   pads = fp.el.PolygonSet([pad, pad.translated(12, 0)], layer=layer)
 
-   # Offset both pads together, then repeat for each pad separately.
-   together = pads.buffered(2)
-   separate = fp.el.PolygonSet(
-       [p.buffered(2) for p in pads], layer=layer
-   )
-   print(len(together.polygons), len(separate.polygons))  # 1 2
 
-   result = fp.Device(name="pad_pair", content=[
-       fp.el.Group(pads),
-       fp.el.Group(together).translated(32, 0),
-       fp.el.Group(separate).translated(64, 0),
-   ])
+   class PadClearance(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           pad = fp.el.Rect(width=10, height=10, center=(0, 0), layer=layer)
+           pads = fp.el.PolygonSet([pad, pad.translated(12, 0)], layer=layer)
 
+           # Offset both pads together, then repeat for each pad separately.
+           together = pads.buffered(2)
+           separate = fp.el.PolygonSet(
+               [p.buffered(2) for p in pads], layer=layer
+           )
+           print(len(together.polygons), len(separate.polygons))  # 1 2
+
+           elems += fp.el.Group(pads)
+           elems += fp.el.Group(together).translated(32, 0)
+           elems += fp.el.Group(separate).translated(64, 0)
+           return insts, elems, ports
+
+
+   result = PadClearance(name="pad_pair")
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -278,8 +315,9 @@ boundaries in the overlap.
 
 **Buffering after subtraction**
 
-The subtraction in ``plate - slot`` returns a polygon set. Calling
-``buffered(2)`` on that set expands both pieces into the 8 µm slot.
+The subtraction in ``plate - slot`` returns a polygon set.
+With ``SlottedPlate(distance=2)``, ``cut.buffered(self.distance)`` expands
+both pieces into the 8 µm slot.
 Each edge moves 2 µm, leaving a 4 µm gap. To keep the slot 8 µm wide,
 expand the plate first and cut the slot last.
 
@@ -295,22 +333,30 @@ expand the plate first and cut the slot last.
 
    TECH = get_technology()
    layer = TECH.LAYER.M1_DRW
-   plate = fp.el.Rect(width=24, height=16, center=(0, 0), layer=layer)
-   slot = fp.el.Rect(width=8, height=24, center=(0, 0), layer=layer)
 
-   # Cut first, then expand both pieces of the polygon set.
-   cut = plate - slot
-   expanded = cut.buffered(2)
 
-   # Reverse the order to keep the full slot width.
-   fixed_gap = plate.buffered(2) - slot
+   class SlottedPlate(fp.PCell):
+       distance: float = fp.PositiveFloatParam()
 
-   result = fp.Device(name="slot_offsets", content=[
-       fp.el.Group(cut),
-       fp.el.Group(expanded).translated(36, 0),
-       fp.el.Group(fixed_gap).translated(72, 0),
-   ])
+       def build(self):
+           insts, elems, ports = super().build()
+           plate = fp.el.Rect(width=24, height=16, center=(0, 0), layer=layer)
+           slot = fp.el.Rect(width=8, height=24, center=(0, 0), layer=layer)
 
+           # Cut first, then expand both pieces of the polygon set.
+           cut = plate - slot
+           expanded = cut.buffered(self.distance)
+
+           # Reverse the order to keep the full slot width.
+           fixed_gap = plate.buffered(self.distance) - slot
+
+           elems += fp.el.Group(cut)
+           elems += fp.el.Group(expanded).translated(36, 0)
+           elems += fp.el.Group(fixed_gap).translated(72, 0)
+           return insts, elems, ports
+
+
+   result = SlottedPlate(distance=2)
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)

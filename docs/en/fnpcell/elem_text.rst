@@ -52,30 +52,35 @@ the preview. Use ``fp.el.Label`` for polygon lettering.
    import matplotlib.pyplot as plt
    from gpdk.technology import get_technology
 
-   TECH = get_technology()
 
-   # Shift an annotation above the origin
-   input_text = fp.el.Text(
-       content="INPUT",
-       anchor=fp.Alignment.MIDDLE_CENTER,
-       transform=fp.translate(0, 4),
-       layer=TECH.LAYER.TEXT_NOTE,
-   )
+   class TextExamples(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           TECH = get_technology()
 
-   # Place an annotation at a specified point
-   output_text = fp.el.Text(
-       content="OUTPUT",
-       anchor=fp.Alignment.MIDDLE_CENTER,
-       at=(0, -4),
-       layer=TECH.LAYER.M1_DRW,
-   )
+           # Shift an annotation above the origin
+           input_text = fp.el.Text(
+               content="INPUT",
+               anchor=fp.Alignment.MIDDLE_CENTER,
+               transform=fp.translate(0, 4),
+               layer=TECH.LAYER.TEXT_NOTE,
+           )
+           elems += input_text
 
-   examples = fp.Device(
-       name="text_examples",
-       content=[input_text, output_text],
-   )
+           # Place an annotation at a specified point
+           output_text = fp.el.Text(
+               content="OUTPUT",
+               anchor=fp.Alignment.MIDDLE_CENTER,
+               at=(0, -4),
+               layer=TECH.LAYER.M1_DRW,
+           )
+           elems += output_text
+
+           return insts, elems, ports
+
+
    with plt.ion():
-       fp.plot(examples)
+       fp.plot(TextExamples())
        layout_axes = plt.gcf().axes[0]
        layout_axes.set(xlim=(-10, 10), ylim=(-8, 8))
    plt.show()

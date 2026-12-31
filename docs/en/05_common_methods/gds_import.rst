@@ -83,7 +83,9 @@ Import from JSON
 
 ``fp.import_from_json()`` reads the layout from the GDS file and the
 port definitions from the JSON file. It returns a cell reference
-you can use immediately, without defining a class.
+you can use directly without defining a class for the imported MMI.
+The example passes that reference to ``MmiWithInput`` to add a straight
+waveguide at the input.
 
 **Complete JSON file for this example**
 
@@ -137,15 +139,26 @@ The script now prints ``['op_0', 'op_1', 'op_2']``.
    TECH = get_technology()
    folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
 
+
+   class MmiWithInput(fp.PCell):
+       mmi: fp.IDevice = fp.DeviceParam()
+       input_length: float = fp.PositiveFloatParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           # Extend the input from the imported port.
+           lead = fp.place(pdk.Straight(length=self.input_length), "op_1", at=self.mmi["op_0"])
+           insts += self.mmi, lead
+           return insts, elems, ports
+
+
    mmi = fp.import_from_json(
        json_file=folder / "Mmi1x2_ports.json",
        library_file=folder / "Mmi1x2.gds",
    )
    print([port.name for port in mmi.ports])
 
-   # Extend the input from the imported port.
-   lead = fp.place(pdk.Straight(length=15), "op_1", at=mmi["op_0"])
-   result = fp.Device(name="mmi_with_input", content=[mmi, lead])
+   result = MmiWithInput(name="mmi_with_input", mmi=mmi, input_length=15)
 
    library = fp.Library()
    library += result
@@ -158,7 +171,7 @@ The script now prints ``['op_0', 'op_1', 'op_2']``.
    :alt: A straight waveguide extends 15 µm to the left of the imported MMI.
 
 ``fp.place()`` aligns the end of the straight waveguide with
-``mmi["op_0"]``, the input on the left.
+``self.mmi["op_0"]``, the input on the left.
 
 **Using your own GDS file**
 
@@ -192,8 +205,9 @@ To give the same pair of files a reusable component name, define
 ``json_path`` and ``library_path`` once in a subclass of ``fp.JsonCell``. Each call to
 ``FixedMMI()`` then provides an instance with the same three ports.
 
-The first MMI splits the input into two straight waveguides.
-Mirror the second MMI horizontally to face the first one.
+In ``MmiPair``, the first MMI splits the input into two straight waveguides.
+Set ``arm_length`` once to change both lengths. Mirror the second MMI
+horizontally to face the first one.
 
 .. code-block:: python
 
@@ -210,18 +224,25 @@ Mirror the second MMI horizontally to face the first one.
        library_path: fp.StrPath = folder / "Mmi1x2.gds"
 
 
-   splitter = FixedMMI()
-   arm = pdk.Straight(length=25)
-   lower = fp.place(arm, "op_0", at=splitter["op_1"])
-   upper = fp.place(arm, "op_0", at=splitter["op_2"])
+   class MmiPair(fp.PCell):
+       arm_length: float = fp.PositiveFloatParam()
 
-   # Align the mirrored MMI with the lower arm.
-   combiner = fp.place(FixedMMI().h_mirrored(), "op_1", at=lower["op_1"])
-   result = fp.Device(
-       name="mmi_pair", content=[splitter, lower, upper, combiner],
-       ports=[splitter["op_0"].with_name("in"), combiner["op_0"].with_name("out")],
-   )
+       def build(self):
+           insts, elems, ports = super().build()
+           splitter = FixedMMI()
+           arm = pdk.Straight(length=self.arm_length)
+           lower = fp.place(arm, "op_0", at=splitter["op_1"])
+           upper = fp.place(arm, "op_0", at=splitter["op_2"])
 
+           # Align the mirrored MMI with the lower arm.
+           combiner = fp.place(FixedMMI().h_mirrored(), "op_1", at=lower["op_1"])
+           insts += splitter, lower, upper, combiner
+           ports += splitter["op_0"].with_name("in")
+           ports += combiner["op_0"].with_name("out")
+           return insts, elems, ports
+
+
+   result = MmiPair(arm_length=25)
    library = fp.Library()
    library += result
    fp.export_gds(library, file=TECH.OUTPUT.local_output_file(__file__))

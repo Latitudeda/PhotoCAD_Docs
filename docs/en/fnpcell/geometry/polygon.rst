@@ -2,8 +2,8 @@ Polygon
 =======
 
 ``fp.g.Polygon`` creates a closed shape from an ordered sequence of vertices.
-Pass the shape to :doc:`fp.el.Polygon <../elem_polygon>` to draw it on a
-layout layer. See :doc:`Shape <shape>` for an example that uses the same
+Pass this shape and a layer to :doc:`fp.el.Polygon <../elem_polygon>` to
+create a layout element. The :doc:`Shape <shape>` example uses the same
 class to define an inversion boundary from a device's bounding box.
 The class definition is in ``fnpcell`` > ``geometry`` > ``shape.pyi``.
 
@@ -52,13 +52,15 @@ boundary to ``inverted()``, leaving the two regions above and below the taper.
 The first figure marks the vertices from ``shape_points`` and shows each
 example's area in the legend. The taper and its rotated copy both have
 an area of 48. The two parts of the inverted taper have a combined area
-of 72 (120 − 48). The second figure shows the layout on the M1 layer
-using ``fp.plot``.
+of 72 (120 − 48). In the second figure, ``PolygonPattern`` converts
+the five shapes to polygon elements on M1.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
 
 .. code-block:: python
+
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -91,8 +93,8 @@ Save the example as a Python script and run it to export a GDS file in the
    # Invert the taper within a 12-by-10 rectangle, then move the result
    boundary = fp.g.Polygon([(0, -5), (12, -5), (12, 5), (0, 5)])
    taper_element = fp.el.Polygon(taper, layer=layer)
-   source = fp.Device(name="taper_source", content=[taper_element])
-   inverted = source.polygon_set(layer=layer).inverted(boundary).translated(19, -16)
+   source = fp.el.PolygonSet([taper_element], layer=layer)
+   inverted = source.inverted(boundary).translated(19, -16)
 
    examples = (
        ("Taper", (taper,)),
@@ -115,15 +117,23 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
    fig.tight_layout()
 
+
+   class PolygonPattern(fp.PCell):
+       shapes: Sequence[fp.IShape] = fp.SequenceParam()
+       layer: fp.ILayer = fp.LayerParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for shape in self.shapes:
+               elems += fp.el.Polygon(shape, layer=self.layer)
+           return insts, elems, ports
+
+
    # Preview the three polygons and the two parts of the inverted taper
-   device = fp.Device(
+   device = PolygonPattern(
        name="geometry_polygon_examples",
-       content=[
-           taper_element,
-           fp.el.Polygon(notched, layer=layer),
-           fp.el.Polygon(rotated, layer=layer),
-           inverted,
-       ],
+       shapes=[taper, notched, rotated, *inverted.region.shapes],
+       layer=layer,
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

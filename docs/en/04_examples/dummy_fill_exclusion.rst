@@ -3,9 +3,9 @@ Dummy Fill Exclusion
 
 Use ``dummy_exclude()`` to remove dummy fill that overlaps a waveguide
 or another protected area. Even a small overlap removes the entire
-fill polygon. The remaining polygons keep their original shapes. The first
-example protects one waveguide. The second removes fill that overlaps
-several protected layers in a transceiver.
+fill polygon. The remaining polygons keep their outlines. The first
+example protects one waveguide. The second removes fill squares that
+overlap polygons on any of five protected layers in a transceiver.
 
 Parameters
 ----------
@@ -135,7 +135,7 @@ Writing the Filtered Layout
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``with_patches(kept)`` adds the retained fill on ``ERROR_MARK``.
-``layers_excluded()`` then removes the entire ``FLYLINE_MARK`` layer.
+``layers_excluded()`` then removes all elements on ``FLYLINE_MARK``.
 Reserve that layer for candidate fill and choose a different output
 layer. For an existing GDS, match these layer names to your layout.
 
@@ -154,16 +154,20 @@ Protecting Multiple Layers in a Transceiver
 -------------------------------------------
 
 A fill square that clears the waveguide cladding can still overlap a metal
-trace. In this transceiver, each call to ``dummy_exclude()`` passes the
-remaining squares to the next check. The loop checks the cladding first,
+trace. ``FilledTransceiver`` places the transceiver and the fill grid
+in one cell. Each call to ``dummy_exclude()`` passes the remaining
+squares to the next check. The loop checks the cladding first,
 then the top metal, M1, the fiber alignment target and the M1 keep-out area.
 
 Run this example as a separate script. It saves the original layout to
 ``local/tx_before.gds`` and the filtered layout to ``local/tx_after.gds``.
+``FillPreview`` clips the selected layers and fill to a small window
+for each Layout View. Both GDS files contain the full layout.
 
 .. code-block:: python
 
     from pathlib import Path
+    from typing import Sequence
 
     import fnpcell.all as fp
     from fnpcell.internal.util.dummy_util import dummy_exclude
@@ -174,17 +178,27 @@ Run this example as a separate script. It saves the original layout to
     output = Path(__file__).resolve().parent / "local"
     output.mkdir(exist_ok=True)
 
-    # Add a 10 µm square every 20 µm across the transceiver.
-    square = fp.el.Rect(width=10, height=10, center=(0, 0), layer=L.FLYLINE_MARK)
-    grid = square.new_array(
-        cols=430, rows=52, col_width=20, row_height=20,
-        reposition_origin=fp.Alignment.BOTTOM_LEFT,
-    ).translated(-300, -100)
-    layout = fp.Device(name="transceiver_fill", content=[Transceiver(), grid])
+
+    class FilledTransceiver(fp.PCell):
+        def build(self):
+            insts, elems, ports = super().build()
+            insts += Transceiver()
+
+            # Add a 10 µm square every 20 µm across the transceiver.
+            square = fp.el.Rect(width=10, height=10, center=(0, 0), layer=L.FLYLINE_MARK)
+            grid = square.new_array(
+                cols=430, rows=52, col_width=20, row_height=20,
+                reposition_origin=fp.Alignment.BOTTOM_LEFT,
+            ).translated(-300, -100)
+            elems += grid
+            return insts, elems, ports
+
+
+    layout = FilledTransceiver(name="transceiver_fill")
     fp.export_gds(layout, file=output / "tx_before.gds")
     device = fp.import_from_gds(file=output / "tx_before.gds")
 
-    # Pass only the surviving squares to the next layer.
+    # Check the remaining squares against the obstacles on the next layer.
     layers = [L.FWG_CLD, L.MT_DRW, L.M1_DRW, L.FIBTGT_NOTE, L.M1KO_DRW]
     fill = device.polygon_set(layer=L.FLYLINE_MARK, union=False)
     target = L.ERROR_MARK
@@ -204,23 +218,42 @@ Run this example as a separate script. It saves the original layout to
 
 
     # Clip only the previews, keeping the full layout in the GDS.
-    def preview(name, center, visible, squares, width=320, height=200):
-        window = fp.el.Rect(width=width, height=height, center=center, layer=L.ERROR_MARK)
-        parts = []
-        for layer in visible + [L.ERROR_MARK]:
-            source = squares if layer == L.ERROR_MARK else device.polygon_set(layer=layer)
-            clipped = fp.el.PolygonSet.boolean_and(source, window, layer=layer)
-            parts.append(fp.el.Group(clipped))
-        fp.plot(fp.Device(name=name, content=parts))
+    class FillPreview(fp.PCell):
+        device: fp.IDevice = fp.DeviceParam()
+        visible: Sequence[fp.ILayer] = fp.SequenceParam()
+        squares: fp.IPolygonSet = fp.Param()
+        center: fp.Point2D = fp.PositionParam()
+        width: float = fp.PositiveFloatParam(default=320)
+        height: float = fp.PositiveFloatParam(default=200)
+
+        def build(self):
+            insts, elems, ports = super().build()
+            window = fp.el.Rect(
+                width=self.width, height=self.height, center=self.center, layer=L.ERROR_MARK,
+            )
+            for layer in self.visible:
+                source = self.device.polygon_set(layer=layer)
+                clipped = fp.el.PolygonSet.boolean_and(source, window, layer=layer)
+                elems += fp.el.Group(clipped)
+            squares = fp.el.PolygonSet.boolean_and(
+                self.squares, window, layer=L.ERROR_MARK,
+            )
+            elems += fp.el.Group(squares)
+            return insts, elems, ports
 
 
     metal = [L.MT_DRW, L.M1_DRW]
-    preview("cladding_only", (2200, 400), metal, cladding_only)
-    preview("metal_clear", (2200, 400), metal, fill)
+    for name, squares in [("cladding_only", cladding_only), ("metal_clear", fill)]:
+        fp.plot(FillPreview(
+            name=name, device=device, visible=metal, squares=squares, center=(2200, 400),
+        ))
 
     # Inspect the last ring modulator and its three bond pads.
     ring_layers = metal + [L.VIA1_DRW, L.FWG_CLD, L.FWG_COR]
-    preview("ring_modulator", (3490, 635), ring_layers, fill, width=420, height=320)
+    fp.plot(FillPreview(
+        name="ring_modulator", device=device, visible=ring_layers, squares=fill,
+        center=(3490, 635), width=420, height=320,
+    ))
 
 To use your own GDS file, start at ``fp.import_from_gds()`` and update
 ``layers``. Reserve ``FLYLINE_MARK`` and ``ERROR_MARK`` for fill. The loop
@@ -241,7 +274,7 @@ x = 2,145 µm. It runs directly over the vertical M1 trace.
 .. image:: image/dummy_metal_after.png
    :align: center
    :width: 640px
-   :alt: The same crossing with clear channels along both metal layers.
+   :alt: The same crossing with gaps in the fill along the MT and M1 traces.
 
 After all five passes, the column is gone. Four horizontal gaps
 also follow the MT traces. Squares between the traces remain.

@@ -65,8 +65,8 @@ as the first circle and sets ``angle_step`` with ``math.radians(30)`` for
 coarser sampling.
 
 The first figure marks the vertices returned by ``shape_points`` and connects
-them into closed outlines. The second shows the filled shapes on a layout
-layer using ``fp.el.Polygon`` and ``fp.plot``.
+them into closed outlines. In the second figure, ``CirclePattern`` uses
+``fp.el.Polygon`` to convert the same shapes to polygons on ``FWG_COR``.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
@@ -74,6 +74,7 @@ Save the example as a Python script and run it to export a GDS file in the
 .. code-block:: python
 
    import math
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -125,13 +126,23 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
    fig.tight_layout()
 
-   # Preview the shapes as filled layout elements
-   device = fp.Device(
+
+   class CirclePattern(fp.PCell):
+       shapes: Sequence[fp.IShape] = fp.SequenceParam()
+       layer: fp.ILayer = fp.LayerParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for shape in self.shapes:
+               elems += fp.el.Polygon(shape, layer=self.layer)
+           return insts, elems, ports
+
+
+   # Convert the four shapes to polygons on FWG_COR
+   device = CirclePattern(
        name="geometry_circle_examples",
-       content=[
-           fp.el.Polygon(shape, layer=TECH.LAYER.FWG_COR)
-           for _, shape in examples
-       ],
+       shapes=[shape for _, shape in examples],
+       layer=TECH.LAYER.FWG_COR,
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

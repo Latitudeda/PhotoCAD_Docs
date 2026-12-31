@@ -44,10 +44,13 @@ the proxy path.
 Basic Usage
 -----------
 
-Load the fixed Euler bend from GPDK and return a ``FakeCurve`` from the bend's
-``raw_curve``. ``fp.LinkBetween`` uses the bend to connect two straight
-waveguides. Read ``path_components`` for the individual segments and
-``path_length`` for the total. Save the example as a Python script to preview
+``FixedEulerBend.raw_curve`` supplies the length of the bend loaded from
+GPDK. Inside ``FixedBendRoute.build()``, ``fp.LinkBetween`` connects two straight
+waveguides through that bend. Add the link to ``insts`` under the name
+``"route"`` so you can retrieve it with ``device.get()`` after construction.
+
+Read ``path_components`` for the individual segments and ``path_length``
+for the total. Save the example as a Python script to preview
 the layout and export a GDS file to the ``local`` folder next to the script.
 
 .. code-block:: python
@@ -90,18 +93,32 @@ the layout and export a GDS file to the ``local`` folder next to the script.
        return bend, 10, ("op_0", "op_1")
 
 
-   start = fp.Port(name="start", position=(0, 0), degrees=0, waveguide_type=waveguide_type)
-   end = fp.Port(name="end", position=(40, 40), degrees=-90, waveguide_type=waveguide_type)
-   route = fp.LinkBetween(
-       start, end, straight_type=waveguide_type, bend_factory=bend_factory
-   )
+   class FixedBendRoute(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           start = fp.Port(
+               name="start", position=(0, 0), degrees=0, waveguide_type=waveguide_type,
+           )
+           end = fp.Port(
+               name="end", position=(40, 40), degrees=-90, waveguide_type=waveguide_type,
+           )
+           route = fp.LinkBetween(
+               start, end, straight_type=waveguide_type, bend_factory=bend_factory,
+           )
+           insts += route, "route"
+           ports += route.ports
+           return insts, elems, ports
+
+
+   device = FixedBendRoute()
+   route = device.get("route", fp.WaveguideBetween)
 
    # Report the segment lengths and the total path length
    for segment in route.path_components:
        print(f"{type(segment).__name__}: {segment.curve_length:.6f} um")
    print(f"Total path length: {route.path_length:.6f} um")
 
-   # Export and preview the routed layout
+   # Export and preview the measured route on its own
    output_file = TECH.OUTPUT.local_output_file(__file__)
    library = fp.Library()
    library += route

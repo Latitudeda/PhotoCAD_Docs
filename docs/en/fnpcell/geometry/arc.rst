@@ -61,8 +61,8 @@ Basic Usage
 The first two examples set the angular range in degrees and radians. The
 third sets ``angle_step`` with ``math.radians(30)``. The last rotates the
 arc with ``transform`` and places it with ``origin``. The first plot marks
-each point from ``curve_points``. The second shows the layout preview
-generated with ``fp.el.Curve`` and ``fp.plot``.
+each point from ``curve_points``. For the second plot, ``ArcPattern``
+uses ``fp.el.Curve`` to draw each arc with the same ``stroke_width``.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
@@ -70,6 +70,7 @@ Save the example as a Python script and run it to export a GDS file in the
 .. code-block:: python
 
    import math
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -123,13 +124,22 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
    fig.tight_layout()
 
+
+   class ArcPattern(fp.PCell):
+       arcs: Sequence[fp.ICurve] = fp.SequenceParam()
+       stroke_width: float = fp.PositiveFloatParam(default=0.6)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for arc in self.arcs:
+               elems += fp.el.Curve(arc, stroke_width=self.stroke_width, layer=TECH.LAYER.FWG_COR)
+           return insts, elems, ports
+
+
    # Preview the arcs as layout elements
-   device = fp.Device(
+   device = ArcPattern(
        name="geometry_arc_examples",
-       content=[
-           fp.el.Curve(arc, stroke_width=0.6, layer=TECH.LAYER.FWG_COR)
-           for _, arc in examples
-       ],
+       arcs=[arc for _, arc in examples],
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

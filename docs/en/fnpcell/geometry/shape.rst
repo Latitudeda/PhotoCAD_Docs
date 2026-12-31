@@ -33,20 +33,21 @@ Parameters
        Defaults to the identity transform.
 
 ``shape_points`` returns the vertices after transformation and placement.
-Pass a shape to ``fp.el.Polygon`` to draw it on a layer, or pass it directly
-to ``inverted()`` to set the boundary of the operation.
+Pass a shape and a layer to ``fp.el.Polygon`` to create a layout element.
+You can also pass the shape directly to ``inverted()`` as a boundary.
 
 Basic Usage
 -----------
 
 The first mark uses six vertices to form an L. The second uses ``transform``
-and ``origin`` to place a rotated copy in the opposite corner. The example
-then builds a rectangular ``Shape`` from ``fp.get_bounding_box()`` and calls
-``inverted()`` to keep the area inside the rectangle that the marks leave
-uncovered.
+and ``origin`` to place a rotated copy in the opposite corner. ``CornerMarks``
+converts the two shapes to polygons on M1. The example uses
+``fp.get_bounding_box(marks)`` to define the rectangular boundary for
+``inverted()``.
 
-The first figure shows the vertices and the dashed boundary. The second
-shows the original marks on the left and the inverted pattern on the right.
+The first figure shows the vertices and the dashed boundary. In the
+second figure, ``MarkComparison`` places the inverted pattern 4 µm to the
+right of the original marks.
 
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
@@ -65,10 +66,21 @@ Save the example as a Python script and run it to export a GDS file in the
    points = [(0, 0), (6, 0), (6, 2), (2, 2), (2, 6), (0, 6)]
    lower = fp.g.Shape(raw_shape_points=points)
    upper = fp.g.Shape(points, transform=fp.rotate(degrees=180), origin=(12, 8))
-   marks = fp.Device(
-       name="corner_marks",
-       content=[fp.el.Polygon(mark, layer=layer) for mark in (lower, upper)],
-   )
+
+
+   class CornerMarks(fp.PCell):
+       lower: fp.IShape = fp.ShapeParam()
+       upper: fp.IShape = fp.ShapeParam()
+       layer: fp.ILayer = fp.LayerParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           elems += fp.el.Polygon(self.lower, layer=self.layer)
+           elems += fp.el.Polygon(self.upper, layer=self.layer)
+           return insts, elems, ports
+
+
+   marks = CornerMarks(name="corner_marks", lower=lower, upper=upper, layer=layer)
 
    # Use the device bounds to define the inversion boundary
    (x_min, y_min), (x_max, y_max) = fp.get_bounding_box(marks)
@@ -93,10 +105,23 @@ Save the example as a Python script and run it to export a GDS file in the
    axes[0].set_ylabel("Y")
    fig.tight_layout()
 
-   # Move the result to the right for the layout preview
-   device = fp.Device(
+
+   class MarkComparison(fp.PCell):
+       marks: fp.IDevice = fp.DeviceParam()
+       inverted: fp.IPolygonSet = fp.Param()
+       gap: float = fp.NonNegFloatParam(default=4)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           (x0, _), (x1, _) = fp.get_bounding_box(self.marks)
+           insts += self.marks
+           elems += self.inverted.translated(x1 - x0 + self.gap, 0)
+           return insts, elems, ports
+
+
+   device = MarkComparison(
        name="geometry_shape_examples",
-       content=[marks, inverted.translated(16, 0)],
+       marks=marks, inverted=inverted,
    )
    output_file = TECH.OUTPUT.local_output_file(__file__)
 

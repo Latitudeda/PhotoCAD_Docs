@@ -3,8 +3,8 @@
 Geometry
 ========
 
-The ``fp.g`` API provides curves, shapes, and regions for constructing
-layout elements.
+The ``fp.g`` API defines curves, shapes and regions without assigning a
+layer. Use them to construct :doc:`layout elements <elements>`.
 
 .. toctree::
    :maxdepth: 1

@@ -33,7 +33,7 @@ Basic Usage
 The following examples each export a GDS file and open the PhotoCAD
 Layout View. Run each code block as a separate script.
 
-The first example measures a Bézier bend. Subtract the minimum
+``BendBounds`` measures a Bézier bend. Subtract the minimum
 coordinates from the maximum coordinates to get the width and height.
 Use the lower left corner to draw the box on ``DEVREC_NOTE``.
 
@@ -45,23 +45,33 @@ Use the lower left corner to draw the box on ``DEVREC_NOTE``.
 
    TECH = get_technology()
    L = TECH.LAYER
-   bend = pdk.BendBezier(
-       start=(0, 0), controls=[(30, 30)], end=(60, 0),
-       waveguide_type=TECH.WG.FWG.C.WIRE,
-   )
 
-   (x_min, y_min), (x_max, y_max) = fp.get_bounding_box(bend)
-   width = x_max - x_min
-   height = y_max - y_min
-   center = ((x_min + x_max) / 2, (y_min + y_max) / 2)
-   print("Bounds:", (x_min, y_min), (x_max, y_max))
-   print("Width:", width, "Height:", height, "Center:", center)
 
-   box = fp.el.Rect(
-       width=width, height=height, bottom_left=(x_min, y_min),
-       layer=L.DEVREC_NOTE,
-   )
-   result = fp.Device(name="bend_bounds", content=[bend, box])
+   class BendBounds(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           bend = pdk.BendBezier(
+               start=(0, 0), controls=[(30, 30)], end=(60, 0),
+               waveguide_type=TECH.WG.FWG.C.WIRE,
+           )
+
+           (x_min, y_min), (x_max, y_max) = fp.get_bounding_box(bend)
+           width = x_max - x_min
+           height = y_max - y_min
+           center = ((x_min + x_max) / 2, (y_min + y_max) / 2)
+           print("Bounds:", (x_min, y_min), (x_max, y_max))
+           print("Width:", width, "Height:", height, "Center:", center)
+
+           box = fp.el.Rect(
+               width=width, height=height, bottom_left=(x_min, y_min),
+               layer=L.DEVREC_NOTE,
+           )
+           insts += bend
+           elems += box
+           return insts, elems, ports
+
+
+   result = BendBounds()
 
    library = fp.Library()
    library += result
@@ -82,8 +92,9 @@ Bounding Box after Transformation
 ---------------------------------
 
 Measure each bend after rotation so that the box fits its new
-orientation. The example moves each lower left corner to ``(left, 0)``
-and advances ``left`` by the measured width plus a 10 µm gap.
+orientation. ``BendRow(gap=10)`` moves each box and its bend together,
+aligning the lower edges at y = 0. It advances ``left`` by the measured
+width plus the 10 µm gap.
 
 .. code-block:: python
 
@@ -93,28 +104,36 @@ and advances ``left`` by the measured width plus a 10 µm gap.
 
    TECH = get_technology()
    L = TECH.LAYER
-   bend = pdk.BendBezier(
-       start=(0, 0), controls=[(30, 30)], end=(60, 0),
-       waveguide_type=TECH.WG.FWG.C.WIRE,
-   )
 
-   content = []
-   left = 0
-   for angle in (0, 45, 90):
-       rotated = bend.rotated(degrees=angle)
-       (x0, y0), (x1, y1) = fp.get_bounding_box(rotated)
-       box = fp.el.Rect(
-           width=x1 - x0, height=y1 - y0, bottom_left=(x0, y0),
-           layer=L.DEVREC_NOTE,
-       )
 
-       # Align the lower edges and leave 10 um between boxes.
-       pair = fp.Device(name=f"bend_{angle}", content=[rotated, box])
-       content.append(pair.translated(left - x0, -y0))
-       left += x1 - x0 + 10
+   class BendRow(fp.PCell):
+       gap: float = fp.PositiveFloatParam()
 
-   result = fp.Device(name="rotated_bends", content=content)
+       def build(self):
+           insts, elems, ports = super().build()
+           bend = pdk.BendBezier(
+               start=(0, 0), controls=[(30, 30)], end=(60, 0),
+               waveguide_type=TECH.WG.FWG.C.WIRE,
+           )
 
+           left = 0
+           for angle in (0, 45, 90):
+               rotated = bend.rotated(degrees=angle)
+               (x0, y0), (x1, y1) = fp.get_bounding_box(rotated)
+               box = fp.el.Rect(
+                   width=x1 - x0, height=y1 - y0, bottom_left=(x0, y0),
+                   layer=L.DEVREC_NOTE,
+               )
+
+               # Align the lower edges and leave a gap between boxes.
+               dx, dy = left - x0, -y0
+               insts += rotated.translated(dx, dy)
+               elems += box.translated(dx, dy)
+               left += x1 - x0 + self.gap
+           return insts, elems, ports
+
+
+   result = BendRow(gap=10)
    library = fp.Library()
    library += result
    output_file = TECH.OUTPUT.local_output_file(__file__)
@@ -135,7 +154,8 @@ Excluding Layers
 
 An input marker extends beyond the left end of the bend. To measure
 the bend alone, pass the marker and label layers to ``exclude_layers``.
-Both views use the same device. Only the bounding box changes.
+``FilteredBounds`` places two copies of ``MarkedBend`` side by side.
+Only the bounding box changes.
 
 .. code-block:: python
 
@@ -145,36 +165,50 @@ Both views use the same device. Only the bounding box changes.
 
    TECH = get_technology()
    L = TECH.LAYER
-   bend = pdk.BendBezier(
-       start=(0, 0), controls=[(30, 30)], end=(60, 0),
-       waveguide_type=TECH.WG.FWG.C.WIRE,
-   )
 
-   marker = fp.el.Rect(
-       width=12, height=3, center=(-6, 0), layer=L.PINREC_NOTE,
-   )
-   label = fp.el.Text(
-       content="IN", anchor=fp.Alignment.MIDDLE_CENTER,
-       at=(-6, 5), layer=L.PINREC_TEXT,
-   )
-   device = fp.Device(name="marked_bend", content=[bend, marker, label])
 
-   full = fp.get_bounding_box(device)
-   filtered = fp.get_bounding_box(
-       device, exclude_layers=[L.PINREC_NOTE, L.PINREC_TEXT],
-   )
+   class MarkedBend(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           bend = pdk.BendBezier(
+               start=(0, 0), controls=[(30, 30)], end=(60, 0),
+               waveguide_type=TECH.WG.FWG.C.WIRE,
+           )
 
-   # Keep the same device in both views.
-   content = []
-   for offset, bounds in [(0, full), (90, filtered)]:
-       (x0, y0), (x1, y1) = bounds
-       box = fp.el.Rect(
-           width=x1 - x0, height=y1 - y0, bottom_left=(x0, y0),
-           layer=L.DEVREC_NOTE,
-       )
-       content.extend([device.translated(offset, 0), box.translated(offset, 0)])
+           marker = fp.el.Rect(
+               width=12, height=3, center=(-6, 0), layer=L.PINREC_NOTE,
+           )
+           label = fp.el.Text(
+               content="IN", anchor=fp.Alignment.MIDDLE_CENTER,
+               at=(-6, 5), layer=L.PINREC_TEXT,
+           )
+           insts += bend
+           elems += marker, label
+           return insts, elems, ports
 
-   result = fp.Device(name="filtered_bounds", content=content)
+
+   class FilteredBounds(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           device = MarkedBend()
+           full = fp.get_bounding_box(device)
+           filtered = fp.get_bounding_box(
+               device, exclude_layers=[L.PINREC_NOTE, L.PINREC_TEXT],
+           )
+
+           # Keep the same device in both views.
+           for offset, bounds in [(0, full), (90, filtered)]:
+               (x0, y0), (x1, y1) = bounds
+               box = fp.el.Rect(
+                   width=x1 - x0, height=y1 - y0, bottom_left=(x0, y0),
+                   layer=L.DEVREC_NOTE,
+               )
+               insts += device.translated(offset, 0)
+               elems += box.translated(offset, 0)
+           return insts, elems, ports
+
+
+   result = FilteredBounds()
 
    library = fp.Library()
    library += result

@@ -109,10 +109,25 @@ the source layer, so the new M2 rectangle remains in the file.
    TECH = get_technology()
    L = TECH.LAYER
    folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
-   pad = fp.Device(name="pad", content=[
-       fp.el.Rect(width=14, height=12, center=(0, 0), layer=L.M1_DRW),
-       fp.el.Rect(width=8, height=6, center=(7, 0), layer=L.M2_DRW),
-   ])
+
+
+   class MetalPad(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           elems += fp.el.Rect(width=14, height=12, center=(0, 0), layer=L.M1_DRW)
+           elems += fp.el.Rect(width=8, height=6, center=(7, 0), layer=L.M2_DRW)
+           return insts, elems, ports
+
+
+   class LayerComparison(fp.PCell):
+       original: fp.IDevice = fp.DeviceParam()
+       mapped: fp.IDevice = fp.DeviceParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           insts += self.original
+           insts += self.mapped.translated(26, 0)
+           return insts, elems, ports
 
 
    def map_layer(layer):
@@ -123,15 +138,16 @@ the source layer, so the new M2 rectangle remains in the file.
        return layer
 
 
+   pad = MetalPad(name="pad")
    before = folder / "pad.gds"
    after = folder / "mapped_pad.gds"
    fp.export_gds(pad, file=before)
    fp.export_gds(pad, file=after, layer_mapper=map_layer)
 
-   comparison = fp.Device(name="layers", content=[
-       fp.import_from_gds(file=before),
-       fp.import_from_gds(file=after).translated(26, 0),
-   ])
+   comparison = LayerComparison(
+       original=fp.import_from_gds(file=before),
+       mapped=fp.import_from_gds(file=after),
+   )
    fp.plot(comparison)
 
 .. image:: image/gds_export_layers.png
@@ -139,15 +155,17 @@ the source layer, so the new M2 rectangle remains in the file.
    :align: center
    :alt: M1 and M2 rectangles on the left and the larger rectangle on M2 on the right.
 
-The original export is on the left and the mapped export is on the right.
+``LayerComparison`` displays the original export on the left and the mapped
+export on the right.
 
 Controlling Port Depth
 ----------------------
 
 When a waveguide meets an MMI, the two port names at the connection
 can overlap. Set ``max_port_depth=1`` to show only the external ports
-of the splitter. Declare those ports on the parent device with ``ports``.
-The export setting does not promote child ports to the parent.
+of the splitter. In ``Splitter.build()``, add the free end of the input
+waveguide and both MMI outputs to ``ports``. The export setting does
+not promote child ports to the parent.
 
 .. list-table::
    :header-rows: 1
@@ -166,35 +184,55 @@ The export setting does not promote child ports to the parent.
 
 .. code-block:: python
 
+   from typing import Sequence
+
    import fnpcell.all as fp
    from gpdk import all as pdk
    from gpdk.technology import get_technology
 
    TECH = get_technology()
    folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
-   mmi = pdk.Mmi1x2()
-   lead = pdk.Straight(length=12, waveguide_type=TECH.WG.FWG.C.WIRE)
-   feed = fp.place(lead, "op_1", at=mmi["op_0"])
-   splitter = fp.Device(
-       name="splitter", content=[feed, mmi],
-       ports=[feed["op_0"], mmi["op_1"], mmi["op_2"]],
-   )
 
+
+   class Splitter(fp.PCell):
+       input_length: float = fp.PositiveFloatParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           mmi = pdk.Mmi1x2()
+           lead = pdk.Straight(length=self.input_length, waveguide_type=TECH.WG.FWG.C.WIRE)
+           feed = fp.place(lead, "op_1", at=mmi["op_0"])
+           insts += feed, mmi
+           ports += feed["op_0"], mmi["op_1"], mmi["op_2"]
+           return insts, elems, ports
+
+
+   class DepthComparison(fp.PCell):
+       views: Sequence[fp.IDevice] = fp.SequenceParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           for row, view in enumerate(self.views):
+               insts += view.translated(0, -15 * row)
+           return insts, elems, ports
+
+
+   splitter = Splitter(name="splitter", input_length=12)
    views = []
-   for row, depth in enumerate([None, 1, 0]):
+   for depth in (None, 1, 0):
        file = folder / f"ports_{depth}.gds"
        fp.export_gds(splitter, file=file, max_port_depth=depth)
-       view = fp.import_from_gds(file=file)
-       views.append(view.translated(0, -15 * row))
+       views.append(fp.import_from_gds(file=file))
 
-   fp.plot(fp.Device(name="comparison", content=views))
+   fp.plot(DepthComparison(views=views))
 
 .. image:: image/gds_export_depth.png
    :width: 680px
    :align: center
    :alt: Three exports of the same splitter with all markers, top-level markers and no markers.
 
-From top to bottom, the rows show ``None``, ``1`` and ``0``.
+``DepthComparison`` displays the three exports from top to bottom in
+the order ``None``, ``1`` and ``0``.
 Look at the junction at x = 0. The internal port names disappear in
 the middle row. The bottom row also omits the external markers.
 The waveguide and MMI geometry stays the same in all three files.
@@ -214,8 +252,20 @@ hierarchy. Use the underlying cells as keys. Both placements of
 
    TECH = get_technology()
    folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
+
+
+   class WaveguidePair(fp.PCell):
+       lead: fp.IDevice = fp.DeviceParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           insts += self.lead
+           insts += self.lead.translated(0, 10)
+           return insts, elems, ports
+
+
    lead = pdk.Straight(length=12, waveguide_type=TECH.WG.FWG.C.WIRE)
-   pair = fp.Device(name="pair", content=[lead, lead.translated(0, 10)])
+   pair = WaveguidePair(name="pair", lead=lead)
 
    fp.export_gds(
        pair, file=folder / "pair.gds",
@@ -240,8 +290,17 @@ precision. A larger ``db_unit`` gives a coarser grid.
 
    TECH = get_technology()
    folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
-   pad = fp.el.Rect(width=12, height=8, center=(6, 4), layer=TECH.LAYER.M1_DRW)
-   device = fp.Device(name="pad", content=[pad])
+
+
+   class Pad(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           pad = fp.el.Rect(width=12, height=8, center=(6, 4), layer=TECH.LAYER.M1_DRW)
+           elems += pad
+           return insts, elems, ports
+
+
+   device = Pad(name="pad")
 
    for nm in (1, 2):
        fp.export_gds(
@@ -268,8 +327,19 @@ hierarchy to see the difference.
 
    TECH = get_technology()
    folder = TECH.OUTPUT.local_output_folder(__file__).resolve()
-   lead = pdk.Straight(length=12, waveguide_type=TECH.WG.FWG.C.WIRE)
-   device = fp.Device(name="tilted", content=[lead.rotated(degrees=15)])
+
+
+   class TiltedWaveguide(fp.PCell):
+       angle: float = fp.FloatParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           lead = pdk.Straight(length=12, waveguide_type=TECH.WG.FWG.C.WIRE)
+           insts += lead.rotated(degrees=self.angle)
+           return insts, elems, ports
+
+
+   device = TiltedWaveguide(name="tilted", angle=15)
 
    for mode in ("cells", "inline", "none"):
        fp.export_gds(

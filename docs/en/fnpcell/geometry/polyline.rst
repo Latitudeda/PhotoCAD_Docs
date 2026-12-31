@@ -67,11 +67,14 @@ markers every 3 layout units while reserving 5 units at each end.
 The first figure shows the input vertices, the smoothed curve points, and
 the periodic sample positions. The second previews the metal route at the
 upper left, the optical waveguide at the upper right, and the sampled metal
-route below. The metal traces use a width of 2 to keep the markers visible.
+route below. ``PolylineExamples`` uses ``with_patches()`` to place an M1
+square at each sample position on the lower trace.
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
 
 .. code-block:: python
+
+   from typing import Sequence
 
    import fnpcell.all as fp
    import matplotlib.pyplot as plt
@@ -97,14 +100,6 @@ Save the example as a Python script and run it to export a GDS file in the
    sampling_path = polyline.translated(0, -50)
    sampler = SamplerPeriodic(period=3, reserved_ends=(5, 5))
    samples = sampler(sampling_path)
-   markers = [
-       fp.el.Rect(
-           width=2, height=2,
-           center=sample.position,
-           layer=TECH.LAYER.M1_DRW,
-       )
-       for sample in samples
-   ]
 
    # Plot the vertices, smoothed points, and periodic sample positions
    fig, ax = plt.subplots(num=2, figsize=(8.8, 7.4))
@@ -120,16 +115,34 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, fontsize=9)
    fig.tight_layout()
 
-   # Generate the two metal traces and the smoothed optical waveguide
-   metal_type = TECH.METAL.MT.W20.updated(line_width=2)
-   sampled_metal = metal_type(curve=sampling_path).with_patches(markers)
-   device = fp.Device(
+
+   class PolylineExamples(fp.PCell):
+       polyline: fp.ICurve = fp.CurveParam()
+       smooth_path: fp.ICurve = fp.CurveParam()
+       sampling_path: fp.ICurve = fp.CurveParam()
+       marker_positions: Sequence[fp.Point2D] = fp.PointsParam()
+
+       def build(self):
+           insts, elems, ports = super().build()
+           # Generate the two metal traces and the smoothed optical waveguide
+           metal_type = TECH.METAL.MT.W20.updated(line_width=2)
+           markers = [
+               fp.el.Rect(width=2, height=2, center=point, layer=TECH.LAYER.M1_DRW)
+               for point in self.marker_positions
+           ]
+           sampled_metal = metal_type(curve=self.sampling_path).with_patches(markers)
+           insts += metal_type(curve=self.polyline)
+           insts += TECH.WG.FWG.C.WIRE(curve=self.smooth_path)
+           insts += sampled_metal
+           return insts, elems, ports
+
+
+   device = PolylineExamples(
        name="geometry_polyline_examples",
-       content=[
-           metal_type(curve=polyline),
-           TECH.WG.FWG.C.WIRE(curve=smooth_path),
-           sampled_metal,
-       ],
+       polyline=polyline,
+       smooth_path=smooth_path,
+       sampling_path=sampling_path,
+       marker_positions=[tuple(sample.position) for sample in samples],
    )
    library = fp.Library()
    library += device

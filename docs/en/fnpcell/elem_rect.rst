@@ -64,41 +64,47 @@ rectangle is shifted with ``transform`` and carries a custom property.
     import fnpcell.all as fp
     from gpdk.technology import get_technology
 
-    TECH = get_technology()
 
-    # Center placement with a uniform corner radius
-    rect_center = fp.el.Rect(
-        width=10,
-        height=8,
-        corner_radius=2,
-        center=(0, 0),
-        layer=TECH.LAYER.FWG_COR,
-    )
+    class RectExamples(fp.PCell):
+        def build(self):
+            insts, elems, ports = super().build()
+            TECH = get_technology()
 
-    # Bottom-left placement with individual corner radii
-    rect_bottom_left = fp.el.Rect(
-        width=8,
-        height=6,
-        corner_radius=(0, 1, 2, 3),
-        bottom_left=(8, -3),
-        layer=TECH.LAYER.M1_DRW,
-    )
+            # Center placement with a uniform corner radius
+            rect_center = fp.el.Rect(
+                width=10,
+                height=8,
+                corner_radius=2,
+                center=(0, 0),
+                layer=TECH.LAYER.FWG_COR,
+            )
+            elems += rect_center
 
-    # Translation and element metadata
-    rect_translated = fp.el.Rect(
-        width=6,
-        height=4,
-        center=(20, 0),
-        transform=fp.translate(0, 2),
-        layer=TECH.LAYER.N_DRW,
-        properties=[fp.Property("example", ("translated_rect",))],
-    )
+            # Bottom-left placement with individual corner radii
+            rect_bottom_left = fp.el.Rect(
+                width=8,
+                height=6,
+                corner_radius=(0, 1, 2, 3),
+                bottom_left=(8, -3),
+                layer=TECH.LAYER.M1_DRW,
+            )
+            elems += rect_bottom_left
 
-    examples = fp.Device(
-        name="rect_examples",
-        content=[rect_center, rect_bottom_left, rect_translated],
-    )
-    fp.plot(examples)
+            # Translation and element metadata
+            rect_translated = fp.el.Rect(
+                width=6,
+                height=4,
+                center=(20, 0),
+                transform=fp.translate(0, 2),
+                layer=TECH.LAYER.N_DRW,
+                properties=[fp.Property("example", ("translated_rect",))],
+            )
+            elems += rect_translated
+
+            return insts, elems, ports
+
+
+    fp.plot(RectExamples())
 
 .. image:: image/elem_rect_basic.png
    :align: center

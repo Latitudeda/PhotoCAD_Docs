@@ -69,34 +69,39 @@ rotates the label.
    from gpdk.technology import get_technology
    from gpdk.technology.fonts.font_std_vented import FONT
 
-   TECH = get_technology()
 
-   # Highlighted GPDK font with glyph cell references
-   label = fp.el.Label(
-       content="PHOTOCAD",
-       highlight=True,
-       font=FONT,
-       font_size=8,
-       layer=TECH.LAYER.TEXT_NOTE,
-       glyph_as_cell=True,
-   )
+   class LabelExamples(fp.PCell):
+       def build(self):
+           insts, elems, ports = super().build()
+           TECH = get_technology()
 
-   # Placement and rotation
-   secondary = fp.el.Label(
-       content="LABEL",
-       anchor=fp.Alignment.MIDDLE_CENTER,
-       at=(0, -12),
-       font=FONT,
-       font_size=6,
-       transform=fp.rotate(degrees=5),
-       layer=TECH.LAYER.M1_DRW,
-   )
+           # Highlighted GPDK font with glyph cell references
+           label = fp.el.Label(
+               content="PHOTOCAD",
+               highlight=True,
+               font=FONT,
+               font_size=8,
+               layer=TECH.LAYER.TEXT_NOTE,
+               glyph_as_cell=True,
+           )
+           elems += label
 
-   examples = fp.Device(
-       name="label_examples",
-       content=[label, secondary],
-   )
-   fp.plot(examples)
+           # Placement and rotation
+           secondary = fp.el.Label(
+               content="LABEL",
+               anchor=fp.Alignment.MIDDLE_CENTER,
+               at=(0, -12),
+               font=FONT,
+               font_size=6,
+               transform=fp.rotate(degrees=5),
+               layer=TECH.LAYER.M1_DRW,
+           )
+           elems += secondary
+
+           return insts, elems, ports
+
+
+   fp.plot(LabelExamples())
 
 .. image:: image/elem_label.png
    :alt: Label examples using a GPDK font

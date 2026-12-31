@@ -114,8 +114,9 @@ bend factory with ``smooth()``. The last shifts the same waypoints down by
 chamfer both 90° corners.
 
 The first figure marks the coordinates from ``curve_points``. Dotted lines
-show the input waypoints for the fitted paths. The second previews the
-S-bend as a waveguide and the other two paths as metal traces of width 2.
+show the input waypoints for the fitted paths. In the second figure,
+``PathExamples`` uses the S-bend for a waveguide and ``metal_width``
+to set the width of both metal traces.
 Save the example as a Python script and run it to export a GDS file in the
 ``local`` folder next to the script.
 
@@ -176,15 +177,26 @@ Save the example as a Python script and run it to export a GDS file in the
    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, fontsize=9)
    fig.tight_layout()
 
-   # Generate the S-bend waveguide and two metal traces
-   metal_type = TECH.METAL.MT.W20.updated(line_width=2)
-   device = fp.Device(
+
+   class PathExamples(fp.PCell):
+       s_bend: fp.ICurve = fp.CurveParam()
+       smooth_path: fp.ICurve = fp.CurveParam()
+       stub_path: fp.ICurve = fp.CurveParam()
+       metal_width: float = fp.PositiveFloatParam(default=2)
+
+       def build(self):
+           insts, elems, ports = super().build()
+           # Generate the S-bend waveguide and two metal traces
+           metal_type = TECH.METAL.MT.W20.updated(line_width=self.metal_width)
+           insts += TECH.WG.FWG.C.WIRE(curve=self.s_bend)
+           insts += metal_type(curve=self.smooth_path)
+           insts += metal_type(curve=self.stub_path)
+           return insts, elems, ports
+
+
+   device = PathExamples(
        name="geometry_path_examples",
-       content=[
-           TECH.WG.FWG.C.WIRE(curve=s_bend),
-           metal_type(curve=smooth_path),
-           metal_type(curve=stub_path),
-       ],
+       s_bend=s_bend, smooth_path=smooth_path, stub_path=stub_path,
    )
    library = fp.Library()
    library += device
