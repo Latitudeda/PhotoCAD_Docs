@@ -15,8 +15,10 @@ PhotoCAD User Manual
    :caption: Guides
    :hidden:
 
+   create_first_pcell/index
    03_components/index
    04_Circuit/index
+   07_Psim/index
    06_GPDK/index
    05_common_methods/index
    04_autorouting/index
@@ -26,8 +28,10 @@ PhotoCAD User Manual
    :caption: Examples
    :hidden:
 
-   04_examples/index
-   07_Psim/index
+   04_examples/circuit_mmi_tree
+   04_examples/circuit_mzi_array
+   04_examples/sketch_view
+   04_examples/dummy_fill_exclusion
 
 .. toctree::
    :caption: Support and Changelog
@@ -39,15 +43,5 @@ PhotoCAD User Manual
    AboutUS
 
 
-.. toctree::
-   :caption: 2p0
-   :hidden:
-
-   01_Installation/index
-   02_QuickStart/index
-   03_components/index
-   04_Circuit/index
-   06_GPDK/index
-   07_Psim/index
 
 

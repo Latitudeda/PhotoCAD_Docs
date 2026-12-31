@@ -44,66 +44,51 @@ Within ``Straight``, ``psim_model`` is defined alongside ``build()``. The two me
             ),
         )
 
-Read the three return values in order. ``psim.Waveguide`` selects the built-in waveguide model. The empty dictionary keeps the layout port names. The last dictionary supplies the parameters for this waveguide instance.
+The three values returned by ``psim_model`` specify the PSim model, the port mapping and the default model parameters.
 
-Defining Model Parameters
+The Directional Coupler Model
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The PCell and the simulation model share ``self.length``. When you create a longer waveguide, both the layout and the model use the new length. The remaining values come from the entry for the selected waveguide type in ``gpdk/technology/simulation.py``.
+In ``Straight``, corresponding ports have the same names in the layout and the model, so the port mapping is empty (``{}``).
 
-+--------------------------+--------------------------+-----------------------------------------------------+
-| Model parameter          | Source                   | Description                                         |
-+==========================+==========================+=====================================================+
-| ``length``               | ``self.length``          | Waveguide length as defined in the layout.          |
-+--------------------------+--------------------------+-----------------------------------------------------+
-| ``wl0``                  | ``parameters.wl * 1e-6`` | Reference wavelength converted from µm to m.        |
-+--------------------------+--------------------------+-----------------------------------------------------+
-| ``neff_te``, ``neff_tm`` | ``parameters.neff``      | Effective index at the reference wavelength.        |
-+--------------------------+--------------------------+-----------------------------------------------------+
-| ``ng_te``, ``ng_tm``     | ``parameters.ng``        | Group index used to describe wavelength dependence. |
-+--------------------------+--------------------------+-----------------------------------------------------+
-| ``loss_te``, ``loss_tm`` | ``parameters.loss``      | Propagation loss for each polarization.             |
-+--------------------------+--------------------------+-----------------------------------------------------+
-
-In addition to the default parameters defined in ``psim_model``, users can specify model parameters directly when calling ``sim_model()``.
-
-.. code-block:: python
-
-    dc = pdk.DC_050()
-    model = dc.sim_model(coupling_te=0.45, coupling_tm=0.5)
-
-The specified parameters override the default values for the current simulation without modifying the PCell layout or the default model configuration.
-
-Mapping Model Ports
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-When the model and the PCell use the same names for corresponding ports, return an empty dictionary as in ``Straight``. If the numbering differs, use the **PSim port name as the key** and the **PCell port name as the value**.
-
-In ``gpdk/components/directional_coupler/directional_coupler_bend.py``, ``DirectionalCouplerBend`` maps the four ports of ``psim.DirectionalCoupler`` as follows.
+The directional coupler illustrates why port mapping matters. Both ``DirectionalCouplerBend`` and ``psim.DirectionalCoupler`` use the names ``op_0`` to ``op_3``, but they assign them to different ports. The following excerpt from ``gpdk/components/directional_coupler/directional_coupler_bend.py`` shows the correspondence.
 
 .. code-block:: python
 
     @cached_property
     def psim_model(self) -> Tuple[type, Mapping[str, str], Mapping[str, Any]]:
-        import psim
+        import psim  # type: ignore
 
         return (
-            psim.DirectionalCoupler,
-            {"op_0": "op_1", "op_1": "op_2", "op_2": "op_3", "op_3": "op_0"},
-            dict(
+            psim.DirectionalCoupler,  # type: ignore
+            {"op_0": "op_1", "op_1": "op_2", "op_2": "op_3", "op_3": "op_0"},  # psim port => pcell port
+            dict(  # default parameters
                 coupling_te=0.5,
                 coupling_tm=0.5,
             ),
         )
 
-For example, the first entry connects PSim port ``op_0`` to layout port ``op_1``. When connecting this PCell to another component, use the layout port name ``dc["op_1"]``.
+In the **port mapping** dictionary, each key is a PSim port name and its value is the corresponding PCell port name.
 
-.. image:: image/psim_port.png
+* PSim port ``op_0`` maps to PCell port ``op_1``.
+* PSim port ``op_1`` maps to PCell port ``op_2``.
+* PSim port ``op_2`` maps to PCell port ``op_3``.
+* PSim port ``op_3`` maps to PCell port ``op_0``.
+
+The final dictionary passes the **coupling ratios** to ``psim.DirectionalCoupler``. In this example, ``coupling_te=0.5`` and ``coupling_tm=0.5`` specify a 50/50 power split for both TE and TM modes.
+
+In PyCharm, hold **Ctrl** and click ``DirectionalCoupler`` in ``psim.DirectionalCoupler`` to open ``DirectionalCoupler.py``. The ``__init__()`` lists the model parameters and their default values.
+
+``DirectionalCoupler.py`` is located in the ``psim`` folder. You can browse the other files in this folder to see which PCells have corresponding PSim models and check the parameters of each model.
+
+.. note::
+
+   For more detailed simulations, please use **PSim Plus**. See :doc:`About Us </AboutUS>` for technical support contact details.
 
 Running the Simulation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Run ``straight.py``. Its main block creates a ``Straight`` instance with ``TECH.WG.FWG.C.EXPANDED``. Calling ``wg.sim_model()`` obtains the model configured by ``wg.psim_model``. The example then evaluates the scattering matrix at 1,000 wavelengths.
+Return to the straight waveguide example and run ``straight.py``. The script creates a ``Straight`` instance with ``TECH.WG.FWG.C.EXPANDED``, retrieves its model with ``wg.sim_model()`` and calculates the scattering matrix at 1,000 wavelengths.
 
 .. code-block:: python
 
