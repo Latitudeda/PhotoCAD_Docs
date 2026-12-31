@@ -320,36 +320,58 @@ and external ports. Each reference places that cell in a layout.
 Creating a Device
 ~~~~~~~~~~~~~~~~~
 
-The ``Splitter`` PCell builds a 1 × 4 splitter in three stages.
-Its ``stage`` parameter lets you preview the intermediate results.
-Inside ``build()``, use ``fp.Device`` to group a 1 × 2 MMI with three
-8 µm extensions. Add the resulting instance to ``insts``.
-The complete script follows the third Layout View.
+The three views below come from the same ``Splitter`` PCell. Each shows
+one stage of ``Splitter.build()``. To run all three, see the
+:ref:`complete 1 × 4 splitter example <device-splitter-complete>`.
+
+In ``Splitter(stage=1)``, a 1 × 2 MMI has an 8 µm extension on each arm.
+Pass the MMI and its three extensions to ``fp.Device`` as ``content``,
+then add the resulting instance to ``insts``.
+
+.. code-block:: python
+
+    parts = [mmi, feed, lower, upper]
+
+    if self.stage == 1:
+        bare = fp.Device(name="extensions", content=parts)
+        insts += bare
+        ports += bare.ports
 
 .. image:: image/assembly_bare.png
    :width: 660px
    :align: center
    :alt: An MMI with one input extension and two output extensions, without external port labels.
 
-``Splitter(stage=1)`` places all four components in ``bare``.
-Passing ``content=parts`` alone leaves ``bare.ports`` empty, so the
-script prints ``0``. Inside ``build()`` you can still access the
-ports of ``feed``, ``lower`` and ``upper``.
+The three extensions still have ports, but ``bare`` exposes none of them.
+Without a ``ports`` argument, ``bare.ports`` is empty, so the script prints ``0``.
 
 Exposing Ports
 ~~~~~~~~~~~~~~
 
-``Splitter(stage=2)`` uses the same ``parts``. The input extension
-connects to the MMI at ``feed["op_1"]``, leaving ``feed["op_0"]`` free.
-The two output extensions each have a free ``op_1``. Name the three
-free ends ``in``, ``lo`` and ``hi`` in the ``ports`` argument of
-``fp.Device``. Then use ``ports += unit.ports`` to expose them on the PCell.
+``Splitter(stage=2)`` keeps the same ``parts`` and exposes the three free
+ends. The input extension connects to the MMI at ``feed["op_1"]``, so
+its free end is ``op_0``. Each output extension has a free ``op_1``.
+
+.. code-block:: python
+
+    unit = fp.Device(
+        name="extended_mmi", content=parts,
+        ports=[
+            feed["op_0"].with_name("in"),
+            lower["op_1"].with_name("lo"),
+            upper["op_1"].with_name("hi"),
+        ],
+    )
+    insts += unit
+    if self.stage == 2:
+        ports += unit.ports
 
 .. image:: image/assembly_unit.png
    :width: 660px
    :align: center
    :alt: The same MMI with in at the left, hi at the upper right and lo at the lower right.
 
+``ports += unit.ports`` exposes all three ports on the PCell.
 ``unit["in"]`` is at x = −8 µm. Both outputs are at x = 43 µm,
 with ``unit["lo"]`` at y = −2.5 µm and ``unit["hi"]`` at y = 2.5 µm.
 The three junctions at the MMI are internal to the device.
@@ -358,11 +380,20 @@ See :doc:`port_operations` for more ways to select and rename ports.
 Reusing a Device
 ~~~~~~~~~~~~~~~~
 
-At the default ``stage=3``, ``fp.place()`` positions two more
-instances of ``unit`` by their ``in`` ports. The lower branch connects ``unit["lo"]`` to ``bottom["in"]`` and
-the upper branch connects ``unit["hi"]`` to ``top["in"]``.
-Add both routes from ``fp.create_links()`` to ``insts`` alongside
-the three instances.
+At the default ``stage=3``, place two more instances of ``unit`` by their
+``in`` ports. Connect ``lo`` to the lower instance and ``hi`` to the upper
+instance, then add both instances and their routes to ``insts``.
+
+.. code-block:: python
+
+    bottom = fp.place(unit, "in", at=(90, -22))
+    top = fp.place(unit, "in", at=(90, 22))
+    links = fp.create_links(specs=[
+        fp.LinkBetween(unit["lo"], bottom["in"]),
+        fp.LinkBetween(unit["hi"], top["in"]),
+    ])
+    insts += bottom, top
+    insts += links
 
 .. image:: image/assembly_splitter.png
    :width: 660px
@@ -373,6 +404,8 @@ Add only the input and the four free outputs to ``ports``, numbering
 the outputs from bottom to top. The final preview hides the cladding
 to show the routes. The GDS keeps the cladding and uses
 ``max_port_depth=1`` to show port markers only at the parent level.
+
+.. _device-splitter-complete:
 
 **Complete 1 × 4 splitter example**
 

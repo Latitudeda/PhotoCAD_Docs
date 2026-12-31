@@ -161,11 +161,11 @@ export on the right.
 Controlling Port Depth
 ----------------------
 
-When a waveguide meets an MMI, the two port names at the connection
-can overlap. Set ``max_port_depth=1`` to show only the external ports
-of the splitter. In ``Splitter.build()``, add the free end of the input
-waveguide and both MMI outputs to ``ports``. The export setting does
-not promote child ports to the parent.
+Use ``max_port_depth=1`` to show the splitter's external ports and
+hide the markers where the input waveguide meets the MMI.
+In ``Splitter.build()``, add the free end of the waveguide and both
+MMI outputs to ``ports``. These are the three ports of the top-level
+cell. Changing the export depth leaves that port list unchanged.
 
 .. list-table::
    :header-rows: 1
@@ -182,9 +182,10 @@ not promote child ports to the parent.
    * - ``2``
      - Top-level cells and their immediate children.
 
-.. code-block:: python
+Export the same splitter three times. The loop writes ``ports_None.gds``,
+``ports_1.gds`` and ``ports_0.gds`` to the ``local`` folder.
 
-   from typing import Sequence
+.. code-block:: python
 
    import fnpcell.all as fp
    from gpdk import all as pdk
@@ -207,35 +208,26 @@ not promote child ports to the parent.
            return insts, elems, ports
 
 
-   class DepthComparison(fp.PCell):
-       views: Sequence[fp.IDevice] = fp.SequenceParam()
-
-       def build(self):
-           insts, elems, ports = super().build()
-           for row, view in enumerate(self.views):
-               insts += view.translated(0, -15 * row)
-           return insts, elems, ports
-
-
    splitter = Splitter(name="splitter", input_length=12)
-   views = []
    for depth in (None, 1, 0):
        file = folder / f"ports_{depth}.gds"
        fp.export_gds(splitter, file=file, max_port_depth=depth)
-       views.append(fp.import_from_gds(file=file))
-
-   fp.plot(DepthComparison(views=views))
 
 .. image:: image/gds_export_depth.png
    :width: 680px
    :align: center
-   :alt: Three exports of the same splitter with all markers, top-level markers and no markers.
+   :alt: GDS close-ups of the input and junction. Both have markers at depth None, only the input has a marker at depth 1, and neither has a marker at depth 0.
 
-``DepthComparison`` displays the three exports from top to bottom in
-the order ``None``, ``1`` and ``0``.
-Look at the junction at x = 0. The internal port names disappear in
-the middle row. The bottom row also omits the external markers.
-The waveguide and MMI geometry stays the same in all three files.
+To reproduce these GDS views, expand the full cell hierarchy and show
+only the waveguide core (``FWG_COR``, 1/1) and port markers
+(``PINREC_FWG``, 70/31). The screenshots use blue for the core and
+orange for the markers. Both columns use the same magnification.
+
+Compare the junction at x = 0 µm. With ``None``, the markers on the
+waveguide and MMI meet at the connection. With ``1``, those markers
+disappear, but the input at x = −12 µm and both outputs remain marked.
+With ``0``, the external markers disappear too. The core stays the same
+in all three files.
 
 Cell Naming
 -----------
