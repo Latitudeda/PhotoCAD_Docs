@@ -218,16 +218,16 @@ Export the same splitter three times. The loop writes ``ports_None.gds``,
    :align: center
    :alt: GDS close-ups of the input and junction. Both have markers at depth None, only the input has a marker at depth 1, and neither has a marker at depth 0.
 
-To reproduce these GDS views, expand the full cell hierarchy and show
-only the waveguide core (``FWG_COR``, 1/1) and port markers
-(``PINREC_FWG``, 70/31). The screenshots use blue for the core and
-orange for the markers. Both columns use the same magnification.
+To reproduce these views in OpenLayout, open each GDS file and hide
+the cladding (1/2) and port names (70/41). The cyan hatching shows
+the waveguide core (``FWG_COR``, 1/1). The blue grid shows the port
+markers (``PINREC_FWG``, 70/31). The small gray cross at the junction marks
+the origin in OpenLayout.
 
-Compare the junction at x = 0 µm. With ``None``, the markers on the
-waveguide and MMI meet at the connection. With ``1``, those markers
-disappear, but the input at x = −12 µm and both outputs remain marked.
-With ``0``, the external markers disappear too. The core stays the same
-in all three files.
+With ``None``, the waveguide and MMI markers meet at x = 0 µm.
+With ``1``, the markers at this junction disappear, while the input at
+x = −12 µm and both outputs remain marked. With ``0``, the external
+markers disappear too. The core stays the same in all three files.
 
 Cell Naming
 -----------
