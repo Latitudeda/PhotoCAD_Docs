@@ -68,18 +68,6 @@ The ``metal_line_linker`` argument provides shared default settings for the meta
 
 A connection can be defined using the ``>>`` operator or ``fp.LinkBetween``. The ``>>`` operator provides a concise way to connect pins through intermediate waypoints. Use ``fp.LinkBetween`` when individual routing parameters need to be specified.
 
-Port Configuration
-----------------------
-
-The terminal orientation and metal line type can be configured using ``with_orientation()`` and ``with_metal_line_type()``, respectively. ``with_orientation()`` specifies the direction in which the metal line extends outward from the pin. The pin orientation affects how the routing path starts and ends. ``with_metal_line_type()`` specifies the metal line type associated with the pin for routing.
-
-For example, the start ports in the code are assigned an orientation of 90 degrees (the positive y-direction) and the metal line type ``M2_40``, while the end ports are assigned an orientation of 180 degrees (negative x-direction).
-
-.. code-block:: python
-
-        start_pads_0[0][MT].with_orientation(degrees=90).with_metal_line_type(M2_40)
-        end_pads_t0[0][MT].with_orientation(degrees=180),
-
 Routing Path Control
 ---------------------
 
@@ -265,6 +253,18 @@ The following example shows how to use ``fp.ViaWaypoint`` in metal routing.
 This approach allows users to define the via locations and their associated metal line types explicitly. The via instances must be created and added to the layout before they are referenced by ``fp.ViaWaypoint``.
 
 .. image:: image/metal_2_5.png
+
+Port Configuration
+----------------------
+
+The terminal orientation and metal line type can be configured using ``with_orientation()`` and ``with_metal_line_type()``, respectively. ``with_orientation()`` specifies the direction in which the metal line extends outward from the pin. The pin orientation affects how the routing path starts and ends. ``with_metal_line_type()`` specifies the metal line type associated with the pin for routing.
+
+For example, the start ports in the code are assigned an orientation of 90 degrees (the positive y-direction) and the metal line type ``M2_40``, while the end ports are assigned an orientation of 180 degrees (negative x-direction).
+
+.. code-block:: python
+
+        start_pads_0[0][MT].with_orientation(degrees=90).with_metal_line_type(M2_40)
+        end_pads_t0[0][MT].with_orientation(degrees=180),
 
 .. _fitting_function:
 

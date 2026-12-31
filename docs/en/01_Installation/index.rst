@@ -1,10 +1,12 @@
 Installation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-System Requirement
+To run the examples in this manual, install **PhotoCAD**, configure your license and choose a Python IDE. For detailed installation and activation steps, follow the user guide supplied of **PhotoCAD**.
+
+System Requirements
 --------------------------------------------
 
-**PhotoCAD** is written in the Python language and needs to be used in the Python IDE.Therefore, the requirements for the hardware and software systems are consistent with those of the Python IDE. The following configuration list is for reference only.
+**PhotoCAD** requires a 64-bit operating system. The examples in this manual use Windows and Python 3.10. The following hardware specifications are provided for reference. Also check the system requirements of your Python IDE.
 
 +----------------+---------------------+---------------------+
 |                |Minimum              | Recommend           |
@@ -23,62 +25,30 @@ System Requirement
 |                |                     | Linux with Gnome/KDE|
 +----------------+---------------------+---------------------+
 
-**PhotoCAD** is written in Python3 and requires a 64-bit operating system. It is recommended to use Python 3.10 or higher as the interpreter.
+Install a Python IDE
+--------------------------------------------
 
-Import license
------------------------------------------------------
+The PhotoCAD Launcher supports `PyCharm <https://www.jetbrains.com/pycharm/>`_ and `Visual Studio Code <https://code.visualstudio.com/>`_. Install either IDE if you do not already have one. It is recommended that users use PyCharm as the IDE for **PhotoCAD**, which is available in the free Community Edition of PyCharm. This manual example and software interface is based on PyCharm 2026.1 (Community Edition) for Windows 11.
 
-After opening PIC Studio, there are two tabs in the main interface: ``Product`` and ``License``.
+Install PhotoCAD and Configure the License
+--------------------------------------------
 
-Click on the ``Product`` tab, the interface shows the shortcut icons of the installed software products, you can launch the corresponding software products by clicking on the icons (you need to complete the License related configuration before launching the software).
+Follow the installation instructions in the **PhotoCAD** user guide. Once the installation is complete, open **PIC Studio** to configure your license.
 
-.. image:: image/install_lic_0.png
+If you received a license file, import it as described in the user guide. Check the license information in **PIC Studio** to confirm that **PhotoCAD** is listed as a licensed product and that the license has not expired.
 
-Click on the ``License`` tab and the interface displays the installed software products and their associated license information.
+.. note::
 
-To activate the software, click the **Manage** button to configure the ``License``.
+   If a license error occurs, restart **PhotoCAD**. If the error persists, contact :doc:`technical support <../AboutUS>`.
 
-.. image:: image/install_lic_1.png
+PhotoCAD Workspace
+--------------------------------------------
 
-Select **Import License File**, and then click the text box next to it.
+In the Launcher, select your IDE and create a workspace. See :doc:`Quick Start <../02_QuickStart/index>` for instructions on configuring the IDE, creating a workspace and running ``welcome.py`` to check the installation.
 
-.. image:: image/install_lic_2.png
+Each workspace has its own Python virtual environment. On Windows, you can find the following packages under ``Lib\site-packages`` in the workspace's virtual environment folder.
 
-Select the license file and click **Open**.
+* ``fnpcell`` provides the functions and classes for defining PCells, placing components, routing connections and exporting layouts.
+* ``gpdk`` is the generic process design kit. It includes technology definitions, photonic components and example scripts.
 
-.. image:: image/install_lic_3.png
-
-Click the **Confirm** button to activate all software products.
-
-.. image:: image/install_lic_4.png
-
-Install Python IDE
------------------------------------------------------
-
-It is recommended that users use PyCharm as the IDE for **PhotoCAD**, which is available in the free Community Edition of PyCharm. This manual example and software interface is based on PyCharm 2026.1.1 (Communication Edition) for Windows 11, which can be downloaded from its official website: https://www.jetbrains.com/pycharm
-
-Notes
--------------------------------
-
-Disable Antivirus Software During Installation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-During installation, antivirus software may incorrectly identify or block some installation files or executable programs. It is therefore recommended to temporarily disable antivirus software during the installation process and enable it again after the installation is completed.
-
-License Error Troubleshooting
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-If a license error occurs when starting **PhotoCAD**, check the following items:
-
-#. Confirm that the license file is located in the expected directory.
-
-#. Confirm that the license has not expired and that it matches the current software environment.
-
-#. Some license or environment changes may take effect only after **PhotoCAD** is restarted.
-
-**PhotoCAD**-related documentation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-For instructions and online manuals for **PhotoCAD** software products, please click on the **PhotoCAD** shortcut icon to open the **PhotoCAD** Launcher and click on **?** in the bottom left corner of the screen.
-
-.. image:: image/install_note_1.png
+For example, if the workspace is named ``demo`` and its virtual environment is named ``.venv_demo``, the gpdk examples are in ``demo\.venv_demo\Lib\site-packages\gpdk\examples``.

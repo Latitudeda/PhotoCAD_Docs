@@ -152,7 +152,7 @@ We recommend to follow the folder structure as follows:
 
      * ``library_path``: Specifies the path to the GDS file containing the layout of the imported cell.
 
-     * ``black_box=True``: This prevents suffixes such as _x1, _x2, and _x3 from being added when placing BlackBox Cells with mirrored, rotated, translated and other operations via FAB PDK. It satisfies the FAB's requirement for fixed BlackBox Cell names and simplifying the GDS export process.
+     * ``black_box=True``: Excludes the fixed black box cell from automatic flattening. This preserves the FAB-assigned cell name during standard GDS export and prevents suffixes such as ``_x1`` and ``_x2``. For details and placement guidelines, see the FAQ on :doc:`Black Box Cell Names <../Frequent_question/black_box>`.
 
      .. image:: image/edge_coupler_1550_bb.png
 

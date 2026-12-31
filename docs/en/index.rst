@@ -1,6 +1,13 @@
 PhotoCAD User Manual
 ====================================
-**PhotoCAD** is written in Python, a language widely used in the photonics industry, and the algorithms used to generate the layout are carefully optimized and researched by the developers, giving it a unique advantage over similar tools at home and abroad, such as no distortion or tearing of the layout at any angle. **fnpcell** and **link** are the two main tools of **PhotoCAD**, which correspond to the parametric cell layout and circuit-level layout in photonics chip layout design.
+
+**PhotoCAD** is a Python-based design platform for photonic integrated circuits (PICs). With **fnpcell**, you can build reusable parametric cells (PCells) and define how their optical ports and electrical pins connect. After moving a component, rerun the script to regenerate the waveguides and metal lines. PhotoCAD's layout algorithms preserve the shape of each component and keep connections aligned and gap-free at any angle.
+
+If you are new to **PhotoCAD**, start with :doc:`02_QuickStart/index` to set up your workspace and run your first script. In the **Guides** section, :doc:`create_first_pcell/index` shows how to create a parametric pad. The :doc:`circuit design guide <04_Circuit/index>` then covers component placement and routing.
+
+The **Examples** section shows how to build circuits such as MMI trees and MZI arrays. It also covers how to preview layouts with Sketch View and exclude dummy fill from selected areas.
+
+In **Support and Changelog**, you can consult the **fnpcell** API reference, review release notes, find answers to frequently asked questions and contact technical support.
 
 .. toctree::
    :hidden:

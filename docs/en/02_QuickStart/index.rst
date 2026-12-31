@@ -76,6 +76,8 @@ First, make sure that the **XXXFAB_PROCESS PDK** version matches the version of 
 Extract the ``XXXFAB_PROCESS_PDK_Version_Latitudeda`` zip archive and copy the pdk folder to the workspace folder. As shown in the figure below, the ``XXXFAB_PROCESS_PDK_Version_Latitudeda`` folder is in the demo folder and parallel to .venv_demo.
 
 .. image:: image/quickstart_6.png
+   :align: center
+   :width: 60%
 
 It's important to note that the PDK folder structure is the same as in the figure. Subfolders such as ``components`` and ``examples`` should be seen when expanding the ``XXXFAB_PROCESS_PDK_Version_Latitudeda`` folder. Otherwise, the import path will be wrong when you run the code.
 

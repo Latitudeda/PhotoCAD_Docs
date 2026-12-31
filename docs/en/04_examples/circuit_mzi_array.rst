@@ -1,5 +1,5 @@
-MZI Construction and Array Generation
-=========================================
+MZI Array
+=============
 
 In this section, we use two examples, ``example_array_mzi.py`` and ``example_array_mzi2.py`` from ``gpdk/examples`` directory, to introduce the construction of a Mach-Zehnder interferometer (MZI) using basic photonic components, and the generation of an MZI array based on this basic unit.
 
@@ -182,7 +182,19 @@ Parameters of ``new_array()``
 * ``cols`` / ``rows``: Number of columns and rows in the grid.
 * ``col_width`` / ``row_height``: Horizontal and vertical pitch between adjacent cells.
 * ``transform``: Affine transformation applied to the whole array. A translation can be passed here, or applied afterwards by calling ``translated()`` on the result.
-* ``reposition_origin``: Aligns the specified anchor point of the array's bounding box with the origin. If set to ``None`` (default), the array origin remains unchanged. The nine ``fp.Alignment`` anchors are: ``TOP_LEFT``, ``TOP_CENTER``, ``TOP_RIGHT``, ``MIDDLE_LEFT``, ``MIDDLE_CENTER``, ``MIDDLE_RIGHT``, ``BOTTOM_LEFT``, ``BOTTOM_CENTER`` and ``BOTTOM_RIGHT``.
+* ``reposition_origin``: Aligns the specified anchor point of the array's bounding box with the origin. If set to ``None`` (default), the array origin remains unchanged.
+
+The table shows the nine ``fp.Alignment`` anchors at their respective positions on the array's bounding box.
+
++----------+-----------------+-------------------+------------------+
+| Position | Left            | Center            | Right            |
++==========+=================+===================+==================+
+| Top      | ``TOP_LEFT``    | ``TOP_CENTER``    | ``TOP_RIGHT``    |
++----------+-----------------+-------------------+------------------+
+| Middle   | ``MIDDLE_LEFT`` | ``MIDDLE_CENTER`` | ``MIDDLE_RIGHT`` |
++----------+-----------------+-------------------+------------------+
+| Bottom   | ``BOTTOM_LEFT`` | ``BOTTOM_CENTER`` | ``BOTTOM_RIGHT`` |
++----------+-----------------+-------------------+------------------+
 
 For example, to place the center of the array at the origin:
 
@@ -192,6 +204,6 @@ For example, to place the center of the array at the origin:
         array_odd = mzi.new_array(cols=cols, rows=(rows + 1) // 2, col_width=period_x, row_height=period_y * math.sqrt(3), reposition_origin=fp.Alignment.MIDDLE_CENTER).translated(
             period_x / 2, period_y / 2 * math.sqrt(3))
 
-The image below compares the results of leaving ``reposition_origin`` versus setting it to ``BOTTOM_LEFT`` and ``MIDDLE_CENTER``. The red circle represents the origin. For the effects of other anchor points, please see :ref:`alignment`.
+The image below compares the results of leaving ``reposition_origin`` versus setting it to ``BOTTOM_LEFT`` and ``MIDDLE_CENTER``. The red circle represents the origin.
 
 .. image:: image/mzi_reposition.png
