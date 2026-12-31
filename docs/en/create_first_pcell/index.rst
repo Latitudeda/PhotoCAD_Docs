@@ -61,7 +61,7 @@ insts, elems, ports
 The three containers store child device instances, directly drawn shapes,
 and external ports of the current PCell, respectively.
 
-.. image:: pcell_build_containers.png
+.. image:: image/pcell_build_containers.png
    :align: center
    :alt: The insts, elems, and ports containers produced by PCell.build()
 
@@ -227,10 +227,7 @@ Here:
 - ``elems += pad`` adds the rectangle to the current PCell's element
   container.
 
-For details about ``fp.el.Rect``, see:
-
-.. TODO: Replace TODO_FP_EL_RECT_CHAPTER with the actual document path.
-See :doc:`fp.el.Rect <TODO_FP_EL_RECT_CHAPTER>`.
+For details about ``fp.el.Rect``, see: :ref:`fp.el.Rect <api_elem_rect>`.
 
 This example has no child devices, so ``insts`` remains empty.
 
@@ -259,10 +256,7 @@ Here:
 - ``metal_line_type=TECH.METAL.M1.W20`` specifies the metal line type of the
   port.
 
-For details about ``fp.Pin``, see:
-
-.. TODO: Replace TODO_FP_PIN_CHAPTER with the actual document path.
-See :doc:`fp.Pin <TODO_FP_PIN_CHAPTER>`.
+For details about ``fp.Pin``, see: :ref:`fp.Pin <port_operations>`.
 
 At the end of ``build()``, return all three containers:
 

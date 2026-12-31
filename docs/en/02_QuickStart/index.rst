@@ -60,7 +60,9 @@ Start with ``gpdk``
 
 For users who are new to **PhotoCAD PDK** development, it is recommended to start by learning the ``gpdk`` package. The ``gpdk`` package provides basic photonic components, routing functions, technology definitions, examples, and utility functions used in **PhotoCAD**.
 
-Users can first study the examples and component implementations in gpdk to understand how PCells are defined, instantiated, connected, and exported as layouts.
+Users can first study the examples and component implementations in ``gpdk`` to understand how PCells are defined, instantiated, connected, and exported as layouts.
+
+In :doc:`PhotoCAD Hands-on <../QuickStart/quickstart>`, you will learn how to locate and run ``bend_bezier.py`` in ``gpdk`` and view the exported GDS layout. You can then change the control points to see how they affect the shape of the Bézier bend.
 
 For detailed information about ``gpdk``, please refer to :ref:`gpdk<gpdk>`.
 
