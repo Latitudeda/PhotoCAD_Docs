@@ -40,6 +40,11 @@ Parameters
      - ``Optional[float]``
      - ``160``
      - Final angle of the circular sector in degrees.
+   * - ``angle_step``
+     - ``Optional[float]``
+     - ``math.radians(30)``
+     - Angular sampling interval in radians, even when the sector angles
+       are in degrees. Use ``None`` (the default) for automatic sampling.
    * - ``origin``
      - ``Optional[Point2D]``
      - ``(0, 0)``
@@ -60,10 +65,18 @@ precedence when both units are supplied for the same endpoint.
 Basic Usage
 -----------
 
-The first sector uses degree angles and is shifted with ``transform``. The
-second sector uses radian angles and is placed with ``origin``.
+The top row shows two sectors. ``circle_degrees`` uses angles in degrees
+and shifts the center up by 1 µm with ``transform``. ``circle_radians``
+uses angles in radians and sets the center with ``origin``.
+
+The bottom row compares two circles with the same 8 µm radius.
+``circle_auto`` uses automatic sampling. For ``circle_coarse``,
+``math.radians(30)`` converts a 30° step to radians. The larger step
+produces fewer vertices and longer straight edges.
 
 .. code-block:: python
+
+    import math
 
     import fnpcell.all as fp
     from gpdk.technology import get_technology
@@ -94,11 +107,30 @@ second sector uses radian angles and is placed with ``origin``.
             )
             elems += circle_radians
 
+            # Compare two sampling intervals at the same radius.
+            circle_auto = fp.el.Circle(
+                radius=8,
+                origin=(0, -17),
+                layer=TECH.LAYER.M1_DRW,
+            )
+            elems += circle_auto
+
+            circle_coarse = fp.el.Circle(
+                radius=8,
+                angle_step=math.radians(30),
+                origin=(18, -17),
+                layer=TECH.LAYER.M1_DRW,
+            )
+            elems += circle_coarse
+
             return insts, elems, ports
 
 
     fp.plot(CircleExamples())
 
 .. image:: image/elem_circle_basic.png
+   :alt: Two sectors above two circles of equal radius, with automatic sampling on the left and a 30° step on the right.
    :align: center
    :width: 520px
+
+The guide adds orange dots to show the sampled vertices of ``circle_coarse``.
